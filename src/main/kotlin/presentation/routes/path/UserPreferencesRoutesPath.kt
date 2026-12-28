@@ -16,6 +16,9 @@ class ConsentsRoutesPath {
 @Resource("/me/content-preferences")
 class ContentPreferencesRoutesPath
 
+@Resource("/me/reminders")
+class RemindersRoutesPath
+
 @Resource("/me/recommendations")
 data class RecommendationsRoutesPath(
     val limit: Int = 10,

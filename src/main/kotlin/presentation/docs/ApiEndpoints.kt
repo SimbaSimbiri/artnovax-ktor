@@ -7,7 +7,11 @@ import com.simbiri.presentation.routes.dto.account.DeleteAccountRequestDto
 import com.simbiri.presentation.routes.dto.auth.AuthenticatedSessionResponseDto
 import com.simbiri.presentation.routes.dto.auth.ChangePasswordRequestDto
 import com.simbiri.presentation.routes.dto.auth.EmailVerificationDto
+import com.simbiri.presentation.routes.dto.analytics.AnalyticsEventsDto
+import com.simbiri.presentation.routes.dto.analytics.AnalyticsSummaryDto
 import com.simbiri.presentation.routes.dto.auth.LoginRequestDto
+import com.simbiri.presentation.routes.dto.progress.EmotionReadingDto
+import com.simbiri.presentation.routes.dto.progress.EmotionReadingsDto
 import com.simbiri.presentation.routes.dto.auth.PasswordResetConfirmationDto
 import com.simbiri.presentation.routes.dto.auth.PasswordResetRequestDto
 import com.simbiri.presentation.routes.dto.auth.RefreshTokenRequestDto
@@ -22,6 +26,8 @@ import com.simbiri.presentation.routes.dto.community.CommunityUpsertDto
 import com.simbiri.presentation.routes.dto.preferences.ConsentDecisionDto
 import com.simbiri.presentation.routes.dto.preferences.ConsentResponseDto
 import com.simbiri.presentation.routes.dto.preferences.ContentPreferencesDto
+import com.simbiri.presentation.routes.dto.preferences.ReminderScheduleDto
+import com.simbiri.presentation.routes.dto.preferences.ReminderSettingsDto
 import com.simbiri.presentation.routes.dto.progress.JourneyResponseDto
 import com.simbiri.presentation.routes.dto.progress.TherapyRunResponseDto
 import com.simbiri.presentation.routes.dto.progress.TherapyRunSyncDto
@@ -29,6 +35,13 @@ import com.simbiri.presentation.routes.dto.progress.WellbeingCheckDto
 import com.simbiri.presentation.routes.dto.progress.WellbeingCheckResponseDto
 import com.simbiri.presentation.routes.dto.recommendation.RecommendationsResponseDto
 import com.simbiri.presentation.routes.dto.therapy.TherapyAssetDownloadGrantResponseDto
+import com.simbiri.presentation.routes.dto.safety.ContentReportCreatedDto
+import com.simbiri.presentation.routes.dto.safety.ContentReportDecisionDto
+import com.simbiri.presentation.routes.dto.safety.ContentReportDto
+import com.simbiri.presentation.routes.dto.safety.ContentReportRequestDto
+import com.simbiri.presentation.routes.dto.safety.CrisisResourceDto
+import com.simbiri.presentation.routes.dto.safety.CrisisResourceUpsertDto
+import com.simbiri.presentation.routes.dto.safety.ManagedCrisisResourceDto
 import com.simbiri.presentation.routes.dto.therapy.management.ConfirmTherapyAssetUploadRequestDto
 import com.simbiri.presentation.routes.dto.therapy.management.ConfirmedTherapyAssetResponseDto
 import com.simbiri.presentation.routes.dto.therapy.management.CreateTherapyModuleRequestDto
@@ -192,6 +205,17 @@ val API_ENDPOINTS: List<Endpoint> = listOf(
         request = describe<ContentPreferencesDto>(),
         response = describe<ContentPreferencesDto>(),
     ),
+    Endpoint(
+        "My preferences", Get, "/me/reminders",
+        "My reminder settings and when to show the next notifications",
+        response = describe<ReminderScheduleDto>(),
+    ),
+    Endpoint(
+        "My preferences", Put, "/me/reminders",
+        "Replace my reminder settings",
+        request = describe<ReminderSettingsDto>(),
+        response = describe<ReminderScheduleDto>(),
+    ),
 
     // My progress
     Endpoint(
@@ -217,6 +241,17 @@ val API_ENDPOINTS: List<Endpoint> = listOf(
     Endpoint(
         "My progress", Delete, "/me/therapy-runs/{runId}",
         "Delete one of my runs",
+        success = HttpStatusCode.NoContent,
+    ),
+    Endpoint(
+        "My progress", Get, "/me/therapy-runs/{runId}/emotions",
+        "Emotion results of one of my runs",
+        response = describe<List<EmotionReadingDto>>(),
+    ),
+    Endpoint(
+        "My progress", Post, "/me/therapy-runs/{runId}/emotions",
+        "Add emotion results from the device, up to 60 per run; needs camera or microphone consent",
+        request = describe<EmotionReadingsDto>(),
         success = HttpStatusCode.NoContent,
     ),
     Endpoint(
@@ -248,6 +283,20 @@ val API_ENDPOINTS: List<Endpoint> = listOf(
             QueryParameter("locale", "A language tag, such as en-KE."),
         ),
         response = describe<RecommendationsResponseDto>(),
+    ),
+
+    // Analytics
+    Endpoint(
+        "Analytics", Post, "/me/analytics-events",
+        "Send usage events, up to 100 at a time; needs analytics consent",
+        request = describe<AnalyticsEventsDto>(),
+        success = HttpStatusCode.NoContent,
+    ),
+    Endpoint(
+        "Analytics", Get, "/management/analytics",
+        "Usage totals across all users (administrators, developers)",
+        query = listOf(QueryParameter("days", "How many past days to include, 1 to 365. Default 30.", "integer")),
+        response = describe<AnalyticsSummaryDto>(),
     ),
 
     // Users
@@ -385,6 +434,57 @@ val API_ENDPOINTS: List<Endpoint> = listOf(
         "A temporary download link for a file",
         access = Access.PUBLIC,
         response = describe<TherapyAssetDownloadGrantResponseDto>(),
+    ),
+
+    // Safety
+    Endpoint(
+        "Safety", Get, "/crisis-resources",
+        "Contacts for people in crisis, for one country and then everywhere",
+        access = Access.PUBLIC,
+        query = listOf(QueryParameter("country", "An ISO country code, such as KE.")),
+        response = describe<List<CrisisResourceDto>>(),
+    ),
+    Endpoint(
+        "Safety", Post, "/therapy-sessions/{therapySessionId}/reports",
+        "Report a problem with a session; staff never see who sent it",
+        request = describe<ContentReportRequestDto>(),
+        success = HttpStatusCode.Created,
+        response = describe<ContentReportCreatedDto>(),
+    ),
+    Endpoint(
+        "Safety", Get, "/management/content-reports",
+        "Reports about my content, or all of them for administrators and developers",
+        query = PAGING + listOf(QueryParameter("status", "OPEN, RESOLVED, or DISMISSED. Default OPEN.")),
+        response = describe<List<ContentReportDto>>(),
+    ),
+    Endpoint(
+        "Safety", Put, "/management/content-reports/{reportId}",
+        "Close a report (administrators, developers)",
+        request = describe<ContentReportDecisionDto>(),
+        success = HttpStatusCode.NoContent,
+    ),
+    Endpoint(
+        "Safety", Get, "/management/crisis-resources",
+        "All crisis contacts and whether they need checking (psychologists, administrators, developers)",
+        response = describe<List<ManagedCrisisResourceDto>>(),
+    ),
+    Endpoint(
+        "Safety", Post, "/management/crisis-resources",
+        "Add a crisis contact whose details you have checked",
+        request = describe<CrisisResourceUpsertDto>(),
+        success = HttpStatusCode.Created,
+        response = describe<ManagedCrisisResourceDto>(),
+    ),
+    Endpoint(
+        "Safety", Put, "/management/crisis-resources/{resourceId}",
+        "Update a crisis contact, or confirm that it is still right",
+        request = describe<CrisisResourceUpsertDto>(),
+        response = describe<ManagedCrisisResourceDto>(),
+    ),
+    Endpoint(
+        "Safety", Delete, "/management/crisis-resources/{resourceId}",
+        "Remove a crisis contact",
+        success = HttpStatusCode.NoContent,
     ),
 
     // Therapy management

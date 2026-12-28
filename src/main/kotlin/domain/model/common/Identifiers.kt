@@ -44,7 +44,7 @@ value class EventId(val value: UUID)
 value class PostId(val value: UUID)
 
 @JvmInline
-value class EmotionSnapshotId(val value: UUID)
+value class EmotionReadingId(val value: UUID)
 
 @JvmInline
 value class ConversationId(val value: UUID)

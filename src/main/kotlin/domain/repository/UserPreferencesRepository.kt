@@ -3,6 +3,7 @@ package com.simbiri.domain.repository
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.preferences.ConsentDecision
 import com.simbiri.domain.model.preferences.ConsentType
+import com.simbiri.domain.model.preferences.ReminderSettings
 import com.simbiri.domain.model.therapy.TherapyContraindication
 import com.simbiri.domain.util.DataError
 import com.simbiri.domain.util.ResultType
@@ -25,10 +26,25 @@ interface UserPreferencesRepository {
 
     /**
      * Adds a decision without removing earlier ones.
+     *
+     * A refusal also deletes the data that was collected with that consent,
+     * in the same transaction.
      */
     suspend fun recordConsent(
         userId: UserId,
         decision: ConsentDecision,
+    ): ResultType<Unit, DataError>
+
+    /**
+     * Returns null until the user saved settings.
+     */
+    suspend fun getReminderSettings(
+        userId: UserId,
+    ): ResultType<ReminderSettings?, DataError>
+
+    suspend fun saveReminderSettings(
+        userId: UserId,
+        settings: ReminderSettings,
     ): ResultType<Unit, DataError>
 
     suspend fun getAvoidedContent(

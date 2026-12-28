@@ -1,10 +1,13 @@
 package com.simbiri.presentation.config
 
 import com.simbiri.application.account.*
+import com.simbiri.application.analytics.*
 import com.simbiri.domain.health.DatabaseHealth
 import io.ktor.server.plugins.ratelimit.rateLimit
 import com.simbiri.application.community.joinrequest.*
 import com.simbiri.application.preferences.*
+import com.simbiri.application.safety.*
+import java.time.Clock
 import com.simbiri.application.progress.*
 import com.simbiri.application.recommendation.GetRecommendationsUseCase
 import com.simbiri.application.therapy.session.CreateNextTherapyVersionUseCase
@@ -109,7 +112,23 @@ fun Application.configureRouting() {
     val getAccountDeletionPlanUseCase: GetAccountDeletionPlanUseCase by inject()
     val deleteAccountUseCase: DeleteAccountUseCase by inject()
 
+    // Consent-based analytics and emotion readings
+    val recordAnalyticsEventsUseCase: RecordAnalyticsEventsUseCase by inject()
+    val getAnalyticsSummaryUseCase: GetAnalyticsSummaryUseCase by inject()
+    val recordEmotionReadingsUseCase: RecordEmotionReadingsUseCase by inject()
+    val getEmotionReadingsUseCase: GetEmotionReadingsUseCase by inject()
+
+    // Safety
+    val clock: Clock by inject()
+    val getCrisisResourcesUseCase: GetCrisisResourcesUseCase by inject()
+    val manageCrisisResourcesUseCase: ManageCrisisResourcesUseCase by inject()
+    val reportContentUseCase: ReportContentUseCase by inject()
+    val getContentReportsUseCase: GetContentReportsUseCase by inject()
+    val closeContentReportUseCase: CloseContentReportUseCase by inject()
+
     // Preferences and recommendations
+    val getReminderScheduleUseCase: GetReminderScheduleUseCase by inject()
+    val updateReminderSettingsUseCase: UpdateReminderSettingsUseCase by inject()
     val getConsentsUseCase: GetConsentsUseCase by inject()
     val decideConsentUseCase: DecideConsentUseCase by inject()
     val getAvoidedContentUseCase: GetAvoidedContentUseCase by inject()
@@ -153,6 +172,7 @@ fun Application.configureRouting() {
         root()
         healthRoutes(databaseHealth = databaseHealth)
         documentationRoutes()
+        crisisResourceRoutes(getCrisisResourcesUseCase = getCrisisResourcesUseCase)
 
         rateLimit(AUTHENTICATION_RATE_LIMIT) {
             authenticationRoutes(authenticateUserUseCase = authenticateUserUseCase)
@@ -244,6 +264,21 @@ fun Application.configureRouting() {
                     confirmEmailVerificationUseCase = confirmEmailVerificationUseCase,
                 )
 
+                analyticsRoutes(
+                    recordAnalyticsEventsUseCase = recordAnalyticsEventsUseCase,
+                    getAnalyticsSummaryUseCase = getAnalyticsSummaryUseCase,
+                    recordEmotionReadingsUseCase = recordEmotionReadingsUseCase,
+                    getEmotionReadingsUseCase = getEmotionReadingsUseCase,
+                )
+
+                safetyRoutes(
+                    manageCrisisResourcesUseCase = manageCrisisResourcesUseCase,
+                    reportContentUseCase = reportContentUseCase,
+                    getContentReportsUseCase = getContentReportsUseCase,
+                    closeContentReportUseCase = closeContentReportUseCase,
+                    clock = clock,
+                )
+
                 accountRoutes(
                     exportAccountUseCase = exportAccountUseCase,
                     getAccountDeletionPlanUseCase = getAccountDeletionPlanUseCase,
@@ -255,6 +290,8 @@ fun Application.configureRouting() {
                     decideConsentUseCase = decideConsentUseCase,
                     getAvoidedContentUseCase = getAvoidedContentUseCase,
                     updateAvoidedContentUseCase = updateAvoidedContentUseCase,
+                    getReminderScheduleUseCase = getReminderScheduleUseCase,
+                    updateReminderSettingsUseCase = updateReminderSettingsUseCase,
                 )
 
                 recommendationRoutes(

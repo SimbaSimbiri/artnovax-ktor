@@ -156,8 +156,8 @@ class AccountIntegrationTest : ApiPostgresTest() {
     fun `every table that refers to users is covered by deletion and export`() {
         assertEquals(
             setOf(
-                "authentication_credentials", "communities", "community_join_requests", "community_members",
-                "email_verification_codes", "password_reset_codes", "refresh_sessions", "social_links", "therapy_session_runs", "therapy_sessions",
+                "analytics_identities", "authentication_credentials", "communities", "community_join_requests", "community_members", "content_reports",
+                "email_verification_codes", "password_reset_codes", "refresh_sessions", "reminder_settings", "social_links", "therapy_session_runs", "therapy_sessions",
                 "user_avoided_content", "user_consents", "wellbeing_checks",
             ),
             userReferences().map { (table, _) -> table }.toSet(),

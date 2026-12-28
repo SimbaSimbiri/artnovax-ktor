@@ -6,9 +6,17 @@ import com.simbiri.domain.model.account.OwnedCommunity
 import com.simbiri.domain.model.community.CommunityParticipantRole
 import com.simbiri.domain.model.preferences.ConsentType
 import com.simbiri.domain.model.therapy.TherapyContraindication
+import com.simbiri.presentation.routes.dto.analytics.AnalyticsEventDto
+import com.simbiri.presentation.routes.dto.analytics.toDto
+import com.simbiri.presentation.routes.dto.preferences.ReminderSettingsDto
+import com.simbiri.presentation.routes.dto.preferences.toDto
+import com.simbiri.presentation.routes.dto.progress.ExportedEmotionReadingDto
 import com.simbiri.presentation.routes.dto.progress.TherapyRunResponseDto
+import com.simbiri.presentation.routes.dto.progress.toExportDto
 import com.simbiri.presentation.routes.dto.progress.WellbeingCheckResponseDto
 import com.simbiri.presentation.routes.dto.progress.toResponseDto
+import com.simbiri.presentation.routes.dto.safety.ContentReportDto
+import com.simbiri.presentation.routes.dto.safety.toDto
 import com.simbiri.presentation.routes.dto.therapy.management.ManagedTherapySessionResponseDto
 import com.simbiri.presentation.routes.dto.therapy.management.toManagedResponseDto
 import com.simbiri.presentation.routes.dto.user.current.CurrentUserResponseDto
@@ -47,9 +55,13 @@ data class AccountExportDto(
     val profile: CurrentUserResponseDto,
     val consentHistory: List<ConsentRecordDto>,
     val avoidedContent: Set<TherapyContraindication>,
+    val reminderSettings: ReminderSettingsDto?,
     val communities: List<CommunityInvolvementDto>,
     val therapyRuns: List<TherapyRunResponseDto>,
     val wellbeingChecks: List<WellbeingCheckResponseDto>,
+    val emotionReadings: List<ExportedEmotionReadingDto>,
+    val analyticsEvents: List<AnalyticsEventDto>,
+    val contentReports: List<ContentReportDto>,
     val authoredTherapyContent: List<ManagedTherapySessionResponseDto>,
 )
 
@@ -84,10 +96,14 @@ fun AccountExport.toResponseDto() = AccountExportDto(
     profile = user.toCurrentUserResponseDto(),
     consentHistory = consentHistory.map { ConsentRecordDto(it.type, it.isGranted, it.decidedAt.toString()) },
     avoidedContent = avoidedContent,
+    reminderSettings = reminderSettings?.toDto(),
     communities = communities.map {
         CommunityInvolvementDto(it.communityId.value.toString(), it.communityName, it.role, it.since.toString())
     },
     therapyRuns = therapyRuns.map { it.toResponseDto() },
     wellbeingChecks = wellbeingChecks.map { it.toResponseDto() },
+    emotionReadings = emotionReadings.map { it.toExportDto() },
+    analyticsEvents = analyticsEvents.map { it.toDto() },
+    contentReports = contentReports.map { it.toDto() },
     authoredTherapyContent = authoredContent.map { it.toManagedResponseDto() },
 )

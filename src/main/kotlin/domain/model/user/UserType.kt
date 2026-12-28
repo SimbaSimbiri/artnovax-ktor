@@ -50,6 +50,19 @@ enum class UserType(
         get() = this in USER_ADMINISTRATOR_TYPES
 
     /**
+     * Whether this user type may maintain the contacts shown to people in
+     * crisis.
+     */
+    val canManageCrisisResources: Boolean
+        get() = this == PSYCHOLOGIST || this == ADMIN_EXEC || this == DEV
+
+    /**
+     * Whether this user type may see usage totals across all users.
+     */
+    val canViewAnalytics: Boolean
+        get() = this == ADMIN_EXEC || this == DEV
+
+    /**
      * Whether anyone may see that a user has this type. Other types are
      * reported as absent, so administrators and developers are not labelled
      * as such.

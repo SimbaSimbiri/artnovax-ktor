@@ -8,11 +8,17 @@ import com.simbiri.data.database.entity.community.CommunityJoinRequestTable
 import com.simbiri.data.database.entity.community.CommunityMemberTable
 import com.simbiri.data.database.entity.community.CommunitySocialLinkTable
 import com.simbiri.data.database.entity.community.CommunityTable
+import com.simbiri.data.database.entity.preferences.ReminderSettingsTable
 import com.simbiri.data.database.entity.preferences.UserAvoidedContentTable
 import com.simbiri.data.database.entity.preferences.UserConsentTable
+import com.simbiri.data.database.entity.analytics.AnalyticsEventTable
+import com.simbiri.data.database.entity.analytics.AnalyticsIdentityTable
+import com.simbiri.data.database.entity.progress.EmotionReadingTable
 import com.simbiri.data.database.entity.progress.TherapyModuleProgressTable
 import com.simbiri.data.database.entity.progress.TherapySessionRunTable
 import com.simbiri.data.database.entity.progress.WellbeingCheckTable
+import com.simbiri.data.database.entity.safety.ContentReportTable
+import com.simbiri.data.database.entity.safety.CrisisResourceTable
 import com.simbiri.data.database.entity.social.SocialLinkTable
 import com.simbiri.data.database.entity.social.SocialPlatformTable
 import com.simbiri.data.database.entity.therapy.TherapyAssetTable
@@ -86,6 +92,12 @@ class DatabaseMigrationIntegrationTest {
                 UserAvoidedContentTable,
                 PasswordResetCodeTable,
                 EmailVerificationCodeTable,
+                AnalyticsIdentityTable,
+                AnalyticsEventTable,
+                EmotionReadingTable,
+                ReminderSettingsTable,
+                CrisisResourceTable,
+                ContentReportTable,
                 withLogs = false,
             )
         }

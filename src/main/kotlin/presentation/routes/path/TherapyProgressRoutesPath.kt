@@ -16,6 +16,12 @@ data class TherapyRunsRoutesPath(
         val runId: String,
         val parent: TherapyRunsRoutesPath = TherapyRunsRoutesPath(),
     )
+
+    @Resource("{runId}/emotions")
+    data class Emotions(
+        val runId: String,
+        val parent: TherapyRunsRoutesPath = TherapyRunsRoutesPath(),
+    )
 }
 
 @Resource("/me/journey")
