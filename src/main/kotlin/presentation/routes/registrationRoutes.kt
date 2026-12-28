@@ -16,7 +16,7 @@ import io.ktor.server.request.receive
 import io.ktor.server.resources.post
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
-import io.ktor.server.routing.Routing
+import io.ktor.server.routing.Route
 
 internal typealias RegisterUserHandler = suspend (
     user: User,
@@ -26,7 +26,7 @@ internal typealias RegisterUserHandler = suspend (
 /**
  * Public registration route backed by the production use case.
  */
-fun Routing.registrationRoutes(
+fun Route.registrationRoutes(
     registerUserUseCase: RegisterUserUseCase,
 ) {
     registrationRoutes(
@@ -45,7 +45,7 @@ fun Routing.registrationRoutes(
 /**
  * Creates a REGULAR user and password credential atomically.
  */
-internal fun Routing.registrationRoutes(
+internal fun Route.registrationRoutes(
     registerUser: RegisterUserHandler,
 ) {
 

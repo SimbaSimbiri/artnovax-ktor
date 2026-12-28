@@ -12,7 +12,7 @@ import io.ktor.server.request.receive
 import io.ktor.server.resources.post
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
-import io.ktor.server.routing.Routing
+import io.ktor.server.routing.Route
 
 internal typealias LogoutCurrentDeviceHandler = suspend (
     refreshToken: String,
@@ -21,7 +21,7 @@ internal typealias LogoutCurrentDeviceHandler = suspend (
 /**
  * Public logout route backed by the production application use case.
  */
-fun Routing.logoutAuthenticationRoutes(
+fun Route.logoutAuthenticationRoutes(
     logoutCurrentDeviceUseCase: LogoutCurrentDeviceUseCase,
 ) {
     logoutAuthenticationRoutes(
@@ -36,7 +36,7 @@ fun Routing.logoutAuthenticationRoutes(
 /**
  * Ends one renewable client login session.
  */
-internal fun Routing.logoutAuthenticationRoutes(
+internal fun Route.logoutAuthenticationRoutes(
     logoutCurrentDevice: LogoutCurrentDeviceHandler,
 ) {
 

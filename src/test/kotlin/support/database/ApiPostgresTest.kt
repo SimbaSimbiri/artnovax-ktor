@@ -1,0 +1,143 @@
+package com.simbiri.support.database
+
+import com.simbiri.data.database.DatabaseMigrator
+import com.simbiri.data.database.entity.user.UserTable
+import com.simbiri.data.repository.CommunityRepoImpl
+import com.simbiri.data.repository.TherapyAssetRepoImpl
+import com.simbiri.data.repository.TherapyContentRepoImpl
+import com.simbiri.data.repository.UserRepoImpl
+import com.simbiri.domain.model.user.UserType
+import com.simbiri.domain.repository.CommunityRepository
+import com.simbiri.domain.repository.TherapyAssetRepository
+import com.simbiri.domain.repository.TherapyContentRepository
+import com.simbiri.domain.repository.UserRepository
+import com.simbiri.support.routing.accessTokenFor
+import com.simbiri.support.routing.configureApiForTest
+import io.ktor.client.request.bearerAuth
+import io.ktor.client.request.request
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
+import io.ktor.server.testing.ApplicationTestBuilder
+import io.ktor.server.testing.testApplication
+import org.jetbrains.exposed.sql.Database
+import org.jetbrains.exposed.sql.insert
+import org.jetbrains.exposed.sql.transactions.transaction
+import org.junit.AfterClass
+import org.junit.Before
+import org.junit.BeforeClass
+import org.koin.dsl.module
+import org.postgresql.ds.PGSimpleDataSource
+import org.testcontainers.postgresql.PostgreSQLContainer
+import java.time.Instant
+import java.time.LocalDate
+import java.util.UUID
+import kotlin.test.assertEquals
+
+/**
+ * Base for tests that call the API over HTTP with real repositories on a
+ * PostgreSQL database built by the production migrations. Requires Docker.
+ */
+abstract class ApiPostgresTest {
+
+    @Before
+    fun clearDatabase() {
+        transaction(database) {
+            exec("TRUNCATE users, communities, therapy_sessions CASCADE")
+        }
+    }
+
+    protected fun api(
+        test: suspend ApplicationTestBuilder.() -> Unit,
+    ) = testApplication {
+        application {
+            configureApiForTest(
+                module {
+                    single<UserRepository> { UserRepoImpl(database) }
+                    single<CommunityRepository> { CommunityRepoImpl(database) }
+                    single<TherapyContentRepository> { TherapyContentRepoImpl(database) }
+                    single<TherapyAssetRepository> { TherapyAssetRepoImpl(database) }
+                }
+            )
+        }
+        test()
+    }
+
+    /**
+     * Sends a request, asserts its status, and returns the response body.
+     */
+    protected suspend fun ApplicationTestBuilder.expect(
+        status: HttpStatusCode,
+        httpMethod: HttpMethod,
+        path: String,
+        actor: UUID?,
+        json: String? = null,
+    ): String {
+        val response = client.request(path) {
+            method = httpMethod
+            actor?.let { bearerAuth(accessTokenFor(it)) }
+            json?.let {
+                contentType(ContentType.Application.Json)
+                setBody(it)
+            }
+        }
+        val body = response.bodyAsText()
+
+        assertEquals(status, response.status, "$httpMethod $path: $body")
+
+        return body
+    }
+
+    protected fun insertUser(
+        type: UserType = UserType.REGULAR,
+    ): UUID {
+        val id = UUID.randomUUID()
+
+        transaction(database) {
+            UserTable.insert { row ->
+                row[UserTable.id] = id
+                row[accountName] = "user-$id"
+                row[emailAddress] = "$id@example.com"
+                row[firstName] = "Test"
+                row[lastName] = "User"
+                row[birthDate] = LocalDate.parse("1990-01-01")
+                row[userType] = type.code
+                row[createdAt] = Instant.parse("2026-08-06T19:30:00Z")
+                row[updatedAt] = Instant.parse("2026-08-06T19:30:00Z")
+            }
+        }
+
+        return id
+    }
+
+    companion object {
+        private val postgres = PostgreSQLContainer("postgres:16-alpine")
+
+        @JvmStatic
+        protected lateinit var database: Database
+
+        @JvmStatic
+        @BeforeClass
+        fun startPostgres() {
+            postgres.start()
+
+            val dataSource = PGSimpleDataSource().apply {
+                setURL(postgres.jdbcUrl)
+                user = postgres.username
+                password = postgres.password
+            }
+
+            DatabaseMigrator.migrate(dataSource)
+            database = Database.connect(dataSource)
+        }
+
+        @JvmStatic
+        @AfterClass
+        fun stopPostgres() {
+            postgres.stop()
+        }
+    }
+}

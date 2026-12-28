@@ -9,6 +9,7 @@ import com.simbiri.domain.model.community.CommunityMemberAssignment
 import com.simbiri.domain.util.ResultType
 import com.simbiri.domain.util.onFailure
 import com.simbiri.domain.util.onSuccess
+import com.simbiri.presentation.auth.authenticatedUserIdOrRespondUnauthorized
 import com.simbiri.presentation.routes.dto.community.CommunityMemberRoleUpdateDto
 import com.simbiri.presentation.routes.dto.community.CommunityMemberUpsertDto
 import com.simbiri.presentation.routes.dto.community.toMembersResponseDto
@@ -25,16 +26,13 @@ import io.ktor.server.resources.get
 import io.ktor.server.resources.post
 import io.ktor.server.resources.put
 import io.ktor.server.response.respond
-import io.ktor.server.routing.Routing
+import io.ktor.server.routing.Route
 
-fun Routing.communityMemberRoutes(
-    addCommunityMemberUseCase: AddCommunityMemberUseCase,
-    addCommunityMembersInBulkUseCase:
-    AddCommunityMembersInBulkUseCase,
+/**
+ * Public membership reads.
+ */
+fun Route.communityMemberRoutes(
     getCommunityMembersUseCase: GetCommunityMembersUseCase,
-    updateCommunityMemberRoleUseCase:
-    UpdateCommunityMemberRoleUseCase,
-    removeCommunityMemberUseCase: RemoveCommunityMemberUseCase,
 ) {
 
     // GET /communities/{communityId}/members
@@ -65,9 +63,22 @@ fun Routing.communityMemberRoutes(
                 respondWithDataError(error)
             }
     }
+}
+
+/**
+ * Membership changes. Must be mounted inside authenticate(JWT_AUTH_PROVIDER).
+ */
+fun Route.communityMemberMutationRoutes(
+    addCommunityMemberUseCase: AddCommunityMemberUseCase,
+    addCommunityMembersInBulkUseCase: AddCommunityMembersInBulkUseCase,
+    updateCommunityMemberRoleUseCase: UpdateCommunityMemberRoleUseCase,
+    removeCommunityMemberUseCase: RemoveCommunityMemberUseCase,
+) {
 
     // POST /communities/{communityId}/members
     post<CommunityRoutesPath.Members> { path ->
+        val actorId = authenticatedUserIdOrRespondUnauthorized() ?: return@post
+
         val communityId = when (
             val parsed = parseCommunityIdOrFailure(
                 operation = "addCommunityMember",
@@ -100,9 +111,9 @@ fun Routing.communityMemberRoutes(
         }
 
         addCommunityMemberUseCase(
+            actorId = actorId,
             communityId = communityId,
-            userId = assignment.userId,
-            role = assignment.role,
+            assignment = assignment,
         )
             .onSuccess {
                 call.respond(
@@ -119,6 +130,8 @@ fun Routing.communityMemberRoutes(
 
     // POST /communities/{communityId}/members/bulk
     post<CommunityRoutesPath.Members.Bulk> { path ->
+        val actorId = authenticatedUserIdOrRespondUnauthorized() ?: return@post
+
         val communityId = when (
             val parsed = parseCommunityIdOrFailure(
                 operation = "addCommunityMembers",
@@ -157,6 +170,7 @@ fun Routing.communityMemberRoutes(
         }
 
         addCommunityMembersInBulkUseCase(
+            actorId = actorId,
             communityId = communityId,
             assignments = assignments,
         )
@@ -175,6 +189,8 @@ fun Routing.communityMemberRoutes(
 
     // PUT /communities/{communityId}/members/{userId}
     put<CommunityRoutesPath.Members.MemberById> { path ->
+        val actorId = authenticatedUserIdOrRespondUnauthorized() ?: return@put
+
         val communityId = when (
             val parsed = parseCommunityIdOrFailure(
                 operation = "updateCommunityMemberRole",
@@ -223,6 +239,7 @@ fun Routing.communityMemberRoutes(
         }
 
         updateCommunityMemberRoleUseCase(
+            actorId = actorId,
             communityId = communityId,
             userId = userId,
             role = role,
@@ -242,6 +259,8 @@ fun Routing.communityMemberRoutes(
 
     // DELETE /communities/{communityId}/members/{userId}
     delete<CommunityRoutesPath.Members.MemberById> { path ->
+        val actorId = authenticatedUserIdOrRespondUnauthorized() ?: return@delete
+
         val communityId = when (
             val parsed = parseCommunityIdOrFailure(
                 operation = "removeCommunityMember",
@@ -273,6 +292,7 @@ fun Routing.communityMemberRoutes(
         }
 
         removeCommunityMemberUseCase(
+            actorId = actorId,
             communityId = communityId,
             userId = userId,
         )

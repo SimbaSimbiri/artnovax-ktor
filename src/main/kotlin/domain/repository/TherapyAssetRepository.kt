@@ -21,6 +21,10 @@ interface TherapyAssetRepository {
     ): ResultType<TherapyAsset, DataError>
 }
 
+/**
+ * replacedStorageKeys contains only files no therapy content uses anymore,
+ * so callers may delete them from object storage.
+ */
 data class TherapyAssetReplacementResult(
     val therapyAssetId: TherapyAssetId,
     val replacedStorageKeys: Set<String>,

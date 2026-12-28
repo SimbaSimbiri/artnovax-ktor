@@ -10,8 +10,12 @@ import com.simbiri.application.auth.RefreshAccessTokenUseCase
 import com.simbiri.application.auth.RegisterUserUseCase
 import com.simbiri.application.auth.ValidateAccessTokenSessionUseCase
 import com.simbiri.application.community.*
+import com.simbiri.application.community.context.CommunityContextLoader
+import com.simbiri.application.community.joinrequest.*
 import com.simbiri.application.community.member.*
 import com.simbiri.application.therapy.context.TherapyContentContextLoader
+import com.simbiri.application.therapy.session.CreateNextTherapyVersionUseCase
+import com.simbiri.application.user.AssignUserTypeUseCase
 import com.simbiri.application.therapy.lifecycle.ArchiveTherapyContentUseCase
 import com.simbiri.application.therapy.lifecycle.PublishTherapyContentUseCase
 import com.simbiri.application.therapy.lifecycle.ReturnTherapyContentToDraftUseCase
@@ -67,11 +71,15 @@ val applicationModule = module {
     singleOf(::GetUsersUseCase)
     singleOf(::UpdateUserUseCase)
     singleOf(::DeleteUserUseCase)
+    singleOf(::AssignUserTypeUseCase)
     // Public and authenticated profile ops
     singleOf(::GetPublicUsersUseCase)
     singleOf(::GetPublicUserByIdUseCase)
     singleOf(::GetCurrentUserUseCase)
     singleOf(::UpdateCurrentUserProfileUseCase)
+
+    // Community application support
+    singleOf(::CommunityContextLoader)
 
     // Community use cases
     singleOf(::CreateCommunityUseCase)
@@ -80,6 +88,12 @@ val applicationModule = module {
     singleOf(::GetCommunitiesUseCase)
     singleOf(::UpdateCommunityUseCase)
     singleOf(::DeleteCommunityUseCase)
+
+    // Community join-request use cases
+    singleOf(::RequestToJoinCommunityUseCase)
+    singleOf(::GetCommunityJoinRequestsUseCase)
+    singleOf(::ApproveCommunityJoinRequestUseCase)
+    singleOf(::RemoveCommunityJoinRequestUseCase)
 
     // Community membership use cases
     singleOf(::AddCommunityMemberUseCase)
@@ -95,6 +109,7 @@ val applicationModule = module {
     singleOf(::CreateTherapyDraftUseCase)
     singleOf(::UpdateTherapyDraftUseCase)
     singleOf(::DeleteTherapyDraftUseCase)
+    singleOf(::CreateNextTherapyVersionUseCase)
 
     // Therapy module operations
     singleOf(::AddTherapyModuleUseCase)

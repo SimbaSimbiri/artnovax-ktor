@@ -14,7 +14,7 @@ import com.simbiri.presentation.utils.therapy.toPublishedTherapyFiltersOrFailure
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.resources.get
 import io.ktor.server.response.respond
-import io.ktor.server.routing.Routing
+import io.ktor.server.routing.Route
 
 /**
  * Public read-only therapy-session catalogue.
@@ -23,7 +23,7 @@ import io.ktor.server.routing.Routing
  * content remain accessible exclusively through authenticated management
  * workflows.
  */
-fun Routing.publishedTherapyRoutes(
+fun Route.publishedTherapyRoutes(
     getPublishedTherapySessionsUseCase:
     GetPublishedTherapySessionsUseCase,
     getPublishedTherapySessionByIdUseCase:

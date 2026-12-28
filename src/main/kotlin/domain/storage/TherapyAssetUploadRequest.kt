@@ -1,4 +1,4 @@
-package com.simbiri.application.therapy.asset
+package com.simbiri.domain.storage
 
 import com.simbiri.domain.model.common.TherapyModuleId
 import com.simbiri.domain.model.common.TherapySessionId

@@ -14,7 +14,7 @@ import io.ktor.server.request.receive
 import io.ktor.server.resources.post
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
-import io.ktor.server.routing.Routing
+import io.ktor.server.routing.Route
 
 internal typealias RefreshAccessTokenHandler = suspend (
     refreshToken: String,
@@ -23,7 +23,7 @@ internal typealias RefreshAccessTokenHandler = suspend (
         RefreshAuthenticationError,
         >
 
-fun Routing.refreshAuthenticationRoutes(
+fun Route.refreshAuthenticationRoutes(
     refreshAccessTokenUseCase: RefreshAccessTokenUseCase,
 ) {
     refreshAuthenticationRoutes(
@@ -38,7 +38,7 @@ fun Routing.refreshAuthenticationRoutes(
 /**
  * Public refresh-token rotation endpoint.
  */
-internal fun Routing.refreshAuthenticationRoutes(
+internal fun Route.refreshAuthenticationRoutes(
     refreshAccessToken: RefreshAccessTokenHandler,
 ) {
 

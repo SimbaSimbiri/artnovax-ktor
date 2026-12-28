@@ -1,6 +1,6 @@
 package com.simbiri.presentation.routes.dto.therapy.management
 
-import com.simbiri.application.therapy.asset.ConfirmTherapyAssetUploadRequest
+import com.simbiri.domain.storage.ConfirmTherapyAssetUploadRequest
 import com.simbiri.domain.model.common.TherapyModuleId
 import com.simbiri.domain.model.common.TherapySessionId
 import com.simbiri.domain.model.therapy.TherapyAssetRole

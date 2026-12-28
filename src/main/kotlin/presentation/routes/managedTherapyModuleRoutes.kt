@@ -24,9 +24,9 @@ import io.ktor.server.resources.post
 import io.ktor.server.resources.put
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
-import io.ktor.server.routing.Routing
+import io.ktor.server.routing.Route
 
-fun Routing.managedTherapyModuleRoutes(
+fun Route.managedTherapyModuleRoutes(
     addTherapyModuleUseCase: AddTherapyModuleUseCase,
     updateTherapyModuleUseCase: UpdateTherapyModuleUseCase,
     reorderTherapyModulesUseCase: ReorderTherapyModulesUseCase,

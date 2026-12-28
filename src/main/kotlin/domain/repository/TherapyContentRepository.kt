@@ -105,6 +105,9 @@ interface TherapyContentRepository {
      * The update succeeds only when the persisted status equals
      * expectedStatus. This prevents concurrent lifecycle changes from
      * silently overwriting one another.
+     *
+     * Publishing also archives the previously published version of the
+     * same series, so users only ever see one version.
      */
     suspend fun transitionStatus(
         therapySessionId: TherapySessionId,

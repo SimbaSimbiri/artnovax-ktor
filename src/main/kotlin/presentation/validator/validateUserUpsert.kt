@@ -21,11 +21,13 @@ fun RequestValidationConfig.validateUserUpsert() {
      * Registers the bulk request explicitly so bulk operations cannot
      * bypass transport-level validation.
      */
-    validate<List<UserUpsertDto>> { usersDtoReceived ->
+    // Element types are erased at runtime, so every list validator
+    // receives every list body and must check its own items only.
+    validate<List<*>> { usersDtoReceived ->
         val firstError = usersDtoReceived
             .withIndex()
-            .firstNotNullOfOrNull { (index, dto) ->
-                validateUserRequestShape(dto)?.let { reason ->
+            .firstNotNullOfOrNull { (index, item) ->
+                (item as? UserUpsertDto)?.let(::validateUserRequestShape)?.let { reason ->
                     "users[$index]: $reason"
                 }
             }

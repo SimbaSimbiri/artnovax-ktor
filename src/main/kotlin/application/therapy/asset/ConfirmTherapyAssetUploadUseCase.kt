@@ -1,5 +1,6 @@
 package com.simbiri.application.therapy.asset
 
+import com.simbiri.domain.storage.ConfirmTherapyAssetUploadRequest
 import com.simbiri.application.therapy.context.TherapyContentContextLoader
 import com.simbiri.domain.model.common.TherapyAssetId
 import com.simbiri.domain.model.common.UserId

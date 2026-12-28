@@ -11,7 +11,7 @@ import com.simbiri.presentation.utils.respondWithDataError
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.resources.get
 import io.ktor.server.response.respond
-import io.ktor.server.routing.Routing
+import io.ktor.server.routing.Route
 import com.simbiri.domain.util.ResultType
 import com.simbiri.presentation.routes.dto.user.current.CurrentUserUpdateRequestDto
 import com.simbiri.presentation.routes.dto.user.current.toCurrentUserProfileUpdate
@@ -24,7 +24,7 @@ import io.ktor.server.response.header
 /**
  * Authenticated current-user profile routes.
  */
-fun Routing.currentUserRoutes(
+fun Route.currentUserRoutes(
     getCurrentUserUseCase: GetCurrentUserUseCase,
     updateCurrentUserProfileUseCase: UpdateCurrentUserProfileUseCase,
 ) {

@@ -63,6 +63,15 @@ data class ManagedTherapyRoutesPath(
     }
 
     /**
+     * Starts the next version of published or archived content.
+     */
+    @Resource("{therapySessionId}/versions")
+    data class Versions(
+        val therapySessionId: String,
+        val parent: ManagedTherapyRoutesPath = ManagedTherapyRoutesPath(),
+    )
+
+    /**
      * Groups commands that transition authored therapy content through its controlled lifecycle.
      */
     @Resource("{therapySessionId}/lifecycle")

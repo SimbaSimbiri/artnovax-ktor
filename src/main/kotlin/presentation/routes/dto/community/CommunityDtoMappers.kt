@@ -1,6 +1,6 @@
 package com.simbiri.presentation.routes.dto.community
 
-import com.simbiri.domain.model.common.CommunityId
+import com.simbiri.application.community.CommunityWriteRequest
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.community.Community
 import com.simbiri.domain.model.community.CommunityMember
@@ -12,64 +12,35 @@ import com.simbiri.presentation.routes.dto.social.toDomain
 import com.simbiri.presentation.routes.dto.social.toResponseDto
 
 /**
- * Maps a create-request DTO into an unpersisted community.
+ * Maps a create or update request into application input.
  */
-fun CommunityUpsertDto.toDomainForCreate(
-    ownerId: UserId,
+fun CommunityUpsertDto.toWriteRequest(
+    ownerId: UserId?,
     joinPermission: JoinPermission,
-): Community =
-    toDomainInternal(
-        communityId = null,
-        ownerId = ownerId,
-        joinPermission = joinPermission,
-    )
-
-/**
- * Maps an update-request DTO into a domain community.
- */
-fun CommunityUpsertDto.toDomainForUpdate(
-    communityId: CommunityId,
-    ownerId: UserId,
-    joinPermission: JoinPermission,
-): Community =
-    toDomainInternal(
-        communityId = communityId,
-        ownerId = ownerId,
-        joinPermission = joinPermission,
-    )
-
-private fun CommunityUpsertDto.toDomainInternal(
-    communityId: CommunityId?,
-    ownerId: UserId,
-    joinPermission: JoinPermission,
-): Community {
+): CommunityWriteRequest {
     val domainSocialLinks: List<SocialLink> =
         socialLinks.mapIndexed { index, socialLinkDto ->
             requireNotNull(socialLinkDto.toDomain()) {
                 "Cannot map CommunityUpsertDto to domain because " +
                         "socialLinks[$index] references an unsupported " +
                         "platform. platformId=${socialLinkDto.platformId}, " +
-                        "communityId=$communityId, communityName=$name."
+                        "communityName=$name."
             }
         }
 
-    return Community(
-        id = communityId,
+    return CommunityWriteRequest(
         ownerId = ownerId,
+        approved = approved,
         name = name.trim(),
         description = description.trim(),
         profileUrl = profileUrl,
-        memberCount = 0,
         joinPermission = joinPermission,
         chatBackgroundUrl = chatBackgroundUrl,
         tagline = tagline.trim(),
         privateEvents = privateEvents,
         privatePosts = privatePosts,
         category = category?.trim(),
-        approved = approved,
         socialLinks = domainSocialLinks,
-        createdAt = null,
-        updatedAt = null,
     )
 }
 

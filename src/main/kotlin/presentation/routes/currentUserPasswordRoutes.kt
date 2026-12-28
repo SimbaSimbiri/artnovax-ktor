@@ -14,7 +14,7 @@ import io.ktor.server.request.receive
 import io.ktor.server.resources.put
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
-import io.ktor.server.routing.Routing
+import io.ktor.server.routing.Route
 
 internal typealias ChangeCurrentUserPasswordHandler = suspend (
     authenticatedUserId: UserId,
@@ -25,7 +25,7 @@ internal typealias ChangeCurrentUserPasswordHandler = suspend (
 /**
  * Authenticated password route backed by the production use case.
  */
-fun Routing.currentUserPasswordRoutes(
+fun Route.currentUserPasswordRoutes(
     changeCurrentUserPasswordUseCase: ChangeCurrentUserPasswordUseCase,
 ) {
     currentUserPasswordRoutes(
@@ -46,7 +46,7 @@ fun Routing.currentUserPasswordRoutes(
 /**
  * Changes the credential belonging to the JWT principal.
  */
-internal fun Routing.currentUserPasswordRoutes(
+internal fun Route.currentUserPasswordRoutes(
     changePassword: ChangeCurrentUserPasswordHandler,
 ) {
 

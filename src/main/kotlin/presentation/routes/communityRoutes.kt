@@ -1,23 +1,23 @@
 package com.simbiri.presentation.routes
 
+import com.simbiri.application.community.CommunityWriteRequest
 import com.simbiri.application.community.CreateCommunitiesInBulkUseCase
 import com.simbiri.application.community.CreateCommunityUseCase
 import com.simbiri.application.community.DeleteCommunityUseCase
 import com.simbiri.application.community.GetCommunitiesUseCase
 import com.simbiri.application.community.GetCommunityByIdUseCase
 import com.simbiri.application.community.UpdateCommunityUseCase
-import com.simbiri.domain.model.community.Community
 import com.simbiri.domain.util.ResultType
 import com.simbiri.domain.util.onFailure
 import com.simbiri.domain.util.onSuccess
+import com.simbiri.presentation.auth.authenticatedUserIdOrRespondUnauthorized
 import com.simbiri.presentation.routes.dto.community.CommunityUpsertDto
 import com.simbiri.presentation.routes.dto.community.toCommResponseDto
 import com.simbiri.presentation.routes.path.CommunityRoutesPath
 import com.simbiri.presentation.utils.parseCommunityIdOrFailure
 import com.simbiri.presentation.utils.parseOptionalCommunityOwnerIdOrFailure
 import com.simbiri.presentation.utils.respondWithDataError
-import com.simbiri.presentation.utils.toCommunityForCreateOrFailure
-import com.simbiri.presentation.utils.toCommunityForUpdateOrFailure
+import com.simbiri.presentation.utils.toWriteRequestOrFailure
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.request.receive
 import io.ktor.server.resources.delete
@@ -25,15 +25,14 @@ import io.ktor.server.resources.get
 import io.ktor.server.resources.post
 import io.ktor.server.resources.put
 import io.ktor.server.response.respond
-import io.ktor.server.routing.Routing
+import io.ktor.server.routing.Route
 
-fun Routing.communityRoutes(
-    createCommunityUseCase: CreateCommunityUseCase,
-    createCommunitiesInBulkUseCase: CreateCommunitiesInBulkUseCase,
+/**
+ * Public community reads.
+ */
+fun Route.communityRoutes(
     getCommunityByIdUseCase: GetCommunityByIdUseCase,
     getCommunitiesUseCase: GetCommunitiesUseCase,
-    updateCommunityUseCase: UpdateCommunityUseCase,
-    deleteCommunityUseCase: DeleteCommunityUseCase,
 ) {
 
     // GET /communities?approved={value}&ownerId={uuid}
@@ -96,13 +95,26 @@ fun Routing.communityRoutes(
                 respondWithDataError(error)
             }
     }
+}
+
+/**
+ * Community changes. Must be mounted inside authenticate(JWT_AUTH_PROVIDER).
+ */
+fun Route.communityMutationRoutes(
+    createCommunityUseCase: CreateCommunityUseCase,
+    createCommunitiesInBulkUseCase: CreateCommunitiesInBulkUseCase,
+    updateCommunityUseCase: UpdateCommunityUseCase,
+    deleteCommunityUseCase: DeleteCommunityUseCase,
+) {
 
     // POST /communities
     post<CommunityRoutesPath> {
+        val actorId = authenticatedUserIdOrRespondUnauthorized() ?: return@post
+
         val dto = call.receive<CommunityUpsertDto>()
 
-        val community = when (
-            val parsed = dto.toCommunityForCreateOrFailure(
+        val request = when (
+            val parsed = dto.toWriteRequestOrFailure(
                 operation = "createCommunity",
             )
         ) {
@@ -115,11 +127,14 @@ fun Routing.communityRoutes(
             }
         }
 
-        createCommunityUseCase(community)
+        createCommunityUseCase(
+            actorId = actorId,
+            request = request,
+        )
             .onSuccess {
                 call.respond(
                     status = HttpStatusCode.Created,
-                    message = "Community '${community.name}' " +
+                    message = "Community '${request.name}' " +
                             "created successfully.",
                 )
             }
@@ -130,20 +145,22 @@ fun Routing.communityRoutes(
 
     // POST /communities/bulk
     post<CommunityRoutesPath.Bulk> {
+        val actorId = authenticatedUserIdOrRespondUnauthorized() ?: return@post
+
         val requestDtos =
             call.receive<List<CommunityUpsertDto>>()
 
-        val communities =
-            mutableListOf<Community>()
+        val requests =
+            mutableListOf<CommunityWriteRequest>()
 
         requestDtos.forEachIndexed { index, dto ->
             when (
-                val parsed = dto.toCommunityForCreateOrFailure(
+                val parsed = dto.toWriteRequestOrFailure(
                     operation = "createCommunities.communities[$index]",
                 )
             ) {
                 is ResultType.Success ->
-                    communities += parsed.data
+                    requests += parsed.data
 
                 is ResultType.Failure -> {
                     respondWithDataError(parsed.error)
@@ -152,11 +169,14 @@ fun Routing.communityRoutes(
             }
         }
 
-        createCommunitiesInBulkUseCase(communities)
+        createCommunitiesInBulkUseCase(
+            actorId = actorId,
+            requests = requests,
+        )
             .onSuccess {
                 call.respond(
                     status = HttpStatusCode.Created,
-                    message = "${communities.size} communities " +
+                    message = "${requests.size} communities " +
                             "created successfully.",
                 )
             }
@@ -167,6 +187,8 @@ fun Routing.communityRoutes(
 
     // PUT /communities/{communityId}
     put<CommunityRoutesPath.ById> { path ->
+        val actorId = authenticatedUserIdOrRespondUnauthorized() ?: return@put
+
         val communityId = when (
             val parsed = parseCommunityIdOrFailure(
                 operation = "updateCommunity",
@@ -184,10 +206,9 @@ fun Routing.communityRoutes(
 
         val dto = call.receive<CommunityUpsertDto>()
 
-        val community = when (
-            val parsed = dto.toCommunityForUpdateOrFailure(
+        val request = when (
+            val parsed = dto.toWriteRequestOrFailure(
                 operation = "updateCommunity",
-                communityId = communityId,
             )
         ) {
             is ResultType.Success ->
@@ -199,11 +220,15 @@ fun Routing.communityRoutes(
             }
         }
 
-        updateCommunityUseCase(community)
+        updateCommunityUseCase(
+            actorId = actorId,
+            communityId = communityId,
+            request = request,
+        )
             .onSuccess {
                 call.respond(
                     status = HttpStatusCode.OK,
-                    message = "Community '${community.name}' " +
+                    message = "Community '${request.name}' " +
                             "updated successfully.",
                 )
             }
@@ -214,6 +239,8 @@ fun Routing.communityRoutes(
 
     // DELETE /communities/{communityId}
     delete<CommunityRoutesPath.ById> { path ->
+        val actorId = authenticatedUserIdOrRespondUnauthorized() ?: return@delete
+
         val communityId = when (
             val parsed = parseCommunityIdOrFailure(
                 operation = "deleteCommunityById",
@@ -229,7 +256,10 @@ fun Routing.communityRoutes(
             }
         }
 
-        deleteCommunityUseCase(communityId)
+        deleteCommunityUseCase(
+            actorId = actorId,
+            communityId = communityId,
+        )
             .onSuccess {
                 call.respond(
                     HttpStatusCode.NoContent,

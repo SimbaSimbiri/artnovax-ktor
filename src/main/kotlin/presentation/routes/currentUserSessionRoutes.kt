@@ -12,7 +12,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.server.resources.delete
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
-import io.ktor.server.routing.Routing
+import io.ktor.server.routing.Route
 
 internal typealias LogoutAllDevicesHandler = suspend (
     authenticatedUserId: UserId,
@@ -21,7 +21,7 @@ internal typealias LogoutAllDevicesHandler = suspend (
 /**
  * Current-user session routes
  */
-fun Routing.currentUserSessionRoutes(
+fun Route.currentUserSessionRoutes(
     logoutAllDevicesUseCase: LogoutAllDevicesUseCase,
 ) {
     currentUserSessionRoutes(
@@ -36,7 +36,7 @@ fun Routing.currentUserSessionRoutes(
 /**
  * Invalidates every access token issued for the JWT principal.
  */
-internal fun Routing.currentUserSessionRoutes(
+internal fun Route.currentUserSessionRoutes(
     logoutAllDevices: LogoutAllDevicesHandler,
 ) {
 

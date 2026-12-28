@@ -1,8 +1,8 @@
 package com.simbiri.presentation.utils
 
+import com.simbiri.application.community.CommunityWriteRequest
 import com.simbiri.domain.model.common.CommunityId
 import com.simbiri.domain.model.common.UserId
-import com.simbiri.domain.model.community.Community
 import com.simbiri.domain.model.community.CommunityMemberAssignment
 import com.simbiri.domain.model.community.CommunityParticipantRole
 import com.simbiri.domain.model.community.JoinPermission
@@ -13,8 +13,7 @@ import com.simbiri.presentation.routes.dto.community.CommunityMemberRoleUpdateDt
 import com.simbiri.presentation.routes.dto.community.CommunityMemberUpsertDto
 import com.simbiri.presentation.routes.dto.community.CommunityUpsertDto
 import com.simbiri.presentation.routes.dto.community.toAssignment
-import com.simbiri.presentation.routes.dto.community.toDomainForCreate
-import com.simbiri.presentation.routes.dto.community.toDomainForUpdate
+import com.simbiri.presentation.routes.dto.community.toWriteRequest
 import java.util.UUID
 
 fun parseCommunityIdOrFailure(
@@ -71,53 +70,25 @@ fun parseOptionalCommunityOwnerIdOrFailure(
     }
 }
 
-fun CommunityUpsertDto.toCommunityForCreateOrFailure(
+fun CommunityUpsertDto.toWriteRequestOrFailure(
     operation: String,
-): ResultType<Community, DataError> {
-    val parsedFields = when (
+): ResultType<CommunityWriteRequest, DataError> =
+    when (
         val parsed = parseCommunityRequestFields(
             operation = operation,
         )
     ) {
         is ResultType.Success ->
-            parsed.data
+            ResultType.Success(
+                toWriteRequest(
+                    ownerId = parsed.data.ownerId,
+                    joinPermission = parsed.data.joinPermission,
+                )
+            )
 
         is ResultType.Failure ->
-            return parsed
+            parsed
     }
-
-    return ResultType.Success(
-        toDomainForCreate(
-            ownerId = parsedFields.ownerId,
-            joinPermission = parsedFields.joinPermission,
-        )
-    )
-}
-
-fun CommunityUpsertDto.toCommunityForUpdateOrFailure(
-    operation: String,
-    communityId: CommunityId,
-): ResultType<Community, DataError> {
-    val parsedFields = when (
-        val parsed = parseCommunityRequestFields(
-            operation = operation,
-        )
-    ) {
-        is ResultType.Success ->
-            parsed.data
-
-        is ResultType.Failure ->
-            return parsed
-    }
-
-    return ResultType.Success(
-        toDomainForUpdate(
-            communityId = communityId,
-            ownerId = parsedFields.ownerId,
-            joinPermission = parsedFields.joinPermission,
-        )
-    )
-}
 
 fun CommunityMemberUpsertDto.toMemberAssignmentOrFailure(
     operation: String,
@@ -168,9 +139,9 @@ private fun CommunityUpsertDto.parseCommunityRequestFields(
     operation: String,
 ): ResultType<ParsedCommunityRequestFields, DataError> {
     val parsedOwnerId = when (
-        val parsed = parseUserIdOrFailure(
+        val parsed = parseOptionalCommunityOwnerIdOrFailure(
             operation = operation,
-            rawUserId = ownerId,
+            rawOwnerId = ownerId,
         )
     ) {
         is ResultType.Success ->
@@ -253,7 +224,7 @@ private fun parseCommunityParticipantRoleOrFailure(
 }
 
 private data class ParsedCommunityRequestFields(
-    val ownerId: UserId,
+    val ownerId: UserId?,
     val joinPermission: JoinPermission,
 )
 

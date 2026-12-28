@@ -1,5 +1,6 @@
 package com.simbiri.data.repository
 
+import com.simbiri.data.database.entity.community.CommunityJoinRequestTable
 import com.simbiri.data.database.entity.community.CommunityMemberTable
 import com.simbiri.data.database.entity.community.CommunitySocialLinkTable
 import com.simbiri.data.database.entity.community.CommunityTable
@@ -19,6 +20,7 @@ import com.simbiri.data.repository.util.validationError
 import com.simbiri.domain.model.common.CommunityId
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.community.Community
+import com.simbiri.domain.model.community.CommunityJoinRequest
 import com.simbiri.domain.model.community.CommunityMember
 import com.simbiri.domain.model.community.CommunityMemberAssignment
 import com.simbiri.domain.model.community.CommunityParticipantRole
@@ -35,6 +37,7 @@ import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.andWhere
 import org.jetbrains.exposed.sql.deleteWhere
 import org.jetbrains.exposed.sql.insert
+import org.jetbrains.exposed.sql.insertIgnore
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.update
 import java.time.Instant
@@ -706,6 +709,41 @@ class CommunityRepoImpl(
         }
     }
 
+    override suspend fun getMember(
+        communityId: CommunityId,
+        userId: UserId,
+    ): ResultType<CommunityMember, DataError> {
+        val operation = "getMember"
+
+        return try {
+            val member = db.dbQuery {
+                CommunityMemberTable
+                    .selectAll()
+                    .where {
+                        (CommunityMemberTable.communityId eq communityId.value) and
+                                (CommunityMemberTable.userId eq userId.value)
+                    }
+                    .singleOrNull()
+                    ?.toCommunityMemberEntity()
+                    ?.toDomain()
+            }
+
+            if (member == null) {
+                ResultType.Failure(DataError.NotFound)
+            } else {
+                ResultType.Success(member)
+            }
+        } catch (e: Exception) {
+            ResultType.Failure(
+                databaseError(
+                    operation = operation,
+                    e = e,
+                    details = "communityId=${communityId.value}, userId=${userId.value}"
+                )
+            )
+        }
+    }
+
     override suspend fun addMember(
         communityId: CommunityId,
         userId: UserId,
@@ -1075,6 +1113,111 @@ class CommunityRepoImpl(
     }
 
     // -----------------------------------------------------------------
+    // Join requests
+    // -----------------------------------------------------------------
+
+    override suspend fun createJoinRequest(
+        communityId: CommunityId,
+        userId: UserId,
+    ): ResultType<Unit, DataError> =
+        joinRequestQuery("createJoinRequest", communityId, userId) {
+            val insertedCount = CommunityJoinRequestTable.insertIgnore { row ->
+                row[CommunityJoinRequestTable.communityId] = communityId.value
+                row[CommunityJoinRequestTable.userId] = userId.value
+                row[requestedAt] = Instant.now()
+            }.insertedCount
+
+            if (insertedCount == 0) {
+                ResultType.Failure(
+                    DataError.DuplicateResource("A request to join this community is already pending.")
+                )
+            } else {
+                ResultType.Success(Unit)
+            }
+        }
+
+    override suspend fun getJoinRequests(
+        communityId: CommunityId,
+    ): ResultType<List<CommunityJoinRequest>, DataError> =
+        joinRequestQuery("getJoinRequests", communityId, userId = null) {
+            ResultType.Success(
+                CommunityJoinRequestTable
+                    .selectAll()
+                    .where { CommunityJoinRequestTable.communityId eq communityId.value }
+                    .orderBy(CommunityJoinRequestTable.requestedAt)
+                    .map { row ->
+                        CommunityJoinRequest(
+                            communityId = communityId,
+                            userId = UserId(row[CommunityJoinRequestTable.userId]),
+                            requestedAt = row[CommunityJoinRequestTable.requestedAt],
+                        )
+                    }
+            )
+        }
+
+    override suspend fun approveJoinRequest(
+        communityId: CommunityId,
+        userId: UserId,
+    ): ResultType<Unit, DataError> =
+        joinRequestQuery("approveJoinRequest", communityId, userId) {
+            val userTypeCode = loadUserTypeCodeInternal(userId.value)
+
+            // Deleting first ensures only one concurrent approval can proceed.
+            if (userTypeCode == null || deleteJoinRequestInternal(communityId.value, userId.value) == 0) {
+                ResultType.Failure(DataError.NotFound)
+            } else {
+                insertMembershipInternal(
+                    communityId = communityId.value,
+                    userId = userId.value,
+                    role = CommunityParticipantRole.MEMBER,
+                    userTypeCode = userTypeCode,
+                    joinedAt = Instant.now(),
+                )
+                recalculateMemberCountInternal(communityId.value)
+                ResultType.Success(Unit)
+            }
+        }
+
+    override suspend fun deleteJoinRequest(
+        communityId: CommunityId,
+        userId: UserId,
+    ): ResultType<Unit, DataError> =
+        joinRequestQuery("deleteJoinRequest", communityId, userId) {
+            if (deleteJoinRequestInternal(communityId.value, userId.value) == 0) {
+                ResultType.Failure(DataError.NotFound)
+            } else {
+                ResultType.Success(Unit)
+            }
+        }
+
+    private suspend fun <T> joinRequestQuery(
+        operation: String,
+        communityId: CommunityId,
+        userId: UserId?,
+        block: () -> ResultType<T, DataError>,
+    ): ResultType<T, DataError> =
+        try {
+            db.dbQuery { block() }
+        } catch (e: Exception) {
+            ResultType.Failure(
+                databaseError(
+                    operation = operation,
+                    e = e,
+                    details = "communityId=${communityId.value}, userId=${userId?.value}"
+                )
+            )
+        }
+
+    private fun deleteJoinRequestInternal(
+        communityId: UUID,
+        userId: UUID,
+    ): Int =
+        CommunityJoinRequestTable.deleteWhere {
+            (CommunityJoinRequestTable.communityId eq communityId) and
+                    (CommunityJoinRequestTable.userId eq userId)
+        }
+
+    // -----------------------------------------------------------------
     // Read helpers
     // -----------------------------------------------------------------
 
@@ -1303,6 +1446,9 @@ class CommunityRepoImpl(
         userTypeCode: Int,
         joinedAt: Instant,
     ) {
+        // Membership settles any pending request, however the user was added.
+        deleteJoinRequestInternal(communityId, userId)
+
         CommunityMemberTable.insert { row ->
             row[CommunityMemberTable.communityId] = communityId
             row[CommunityMemberTable.userId] = userId

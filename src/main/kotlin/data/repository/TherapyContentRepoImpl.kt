@@ -11,6 +11,7 @@ import com.simbiri.domain.repository.TherapyContentRepository
 import com.simbiri.domain.util.DataError
 import com.simbiri.domain.util.ResultType
 import org.jetbrains.exposed.sql.*
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.neq
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.isNull
 import java.time.Clock
@@ -756,6 +757,10 @@ class TherapyContentRepoImpl(
                 }
 
                 if (updatedCount > 0) {
+                    if (targetStatus == TherapyContentStatus.PUBLISHED) {
+                        archiveSupersededVersionsInternal(sessionUuid, transitionedAt)
+                    }
+
                     return@dbQuery ResultType.Success(Unit)
                 }
 
@@ -850,6 +855,27 @@ class TherapyContentRepoImpl(
     //
     // All helpers below must run inside dbQuery.
     // -----------------------------------------------------------------
+
+    private fun archiveSupersededVersionsInternal(
+        publishedSessionId: UUID,
+        archivedAt: Timestamp,
+    ) {
+        val publishedSeriesId = TherapySessionTable.selectAll().where {
+            TherapySessionTable.id eq publishedSessionId
+        }.single()[TherapySessionTable.seriesId]
+
+        TherapySessionTable.update(
+            where = {
+                (TherapySessionTable.seriesId eq publishedSeriesId) and
+                        (TherapySessionTable.id neq publishedSessionId) and
+                        (TherapySessionTable.status eq TherapyContentStatus.PUBLISHED.name)
+            }
+        ) { row ->
+            row[status] = TherapyContentStatus.ARCHIVED.name
+            row[TherapySessionTable.archivedAt] = archivedAt
+            row[updatedAt] = archivedAt
+        }
+    }
 
     private fun validateAuthorReferenceInternal(
         operation: String,
