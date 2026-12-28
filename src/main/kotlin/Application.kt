@@ -1,5 +1,6 @@
 package com.simbiri
 
+import com.simbiri.presentation.config.configureAnalyticsRetention
 import com.simbiri.presentation.config.configureAuthentication
 import com.simbiri.presentation.config.configureKoin
 import com.simbiri.presentation.config.configureLogging
@@ -19,6 +20,7 @@ fun Application.module() {
     configureKoin()
     configureLogging()
     configureRefreshSessionCleanup()
+    configureAnalyticsRetention()
     configureSerialization()
     configureAuthentication()
     configureRateLimiting()

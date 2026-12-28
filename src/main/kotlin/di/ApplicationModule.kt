@@ -10,6 +10,7 @@ import com.simbiri.application.auth.RefreshAccessTokenUseCase
 import com.simbiri.application.auth.RegisterUserUseCase
 import com.simbiri.application.auth.ValidateAccessTokenSessionUseCase
 import com.simbiri.application.account.*
+import com.simbiri.application.analytics.*
 import com.simbiri.application.auth.CurrentPasswordVerifier
 import com.simbiri.application.auth.ConfirmEmailVerificationUseCase
 import com.simbiri.application.auth.EmailCodes
@@ -167,6 +168,14 @@ val applicationModule = module {
     singleOf(::DecideConsentUseCase)
     singleOf(::GetAvoidedContentUseCase)
     singleOf(::UpdateAvoidedContentUseCase)
+
+    // Consent-based analytics and emotion readings
+    singleOf(::ConsentGuard)
+    singleOf(::RecordAnalyticsEventsUseCase)
+    singleOf(::GetAnalyticsSummaryUseCase)
+    singleOf(::RecordEmotionReadingsUseCase)
+    singleOf(::GetEmotionReadingsUseCase)
+    singleOf(::DeleteOldAnalyticsUseCase)
 
     // Recommendations
     single<SessionRecommender> { RuleBasedSessionRecommender() }

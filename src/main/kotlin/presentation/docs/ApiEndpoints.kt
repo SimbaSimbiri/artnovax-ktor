@@ -7,7 +7,11 @@ import com.simbiri.presentation.routes.dto.account.DeleteAccountRequestDto
 import com.simbiri.presentation.routes.dto.auth.AuthenticatedSessionResponseDto
 import com.simbiri.presentation.routes.dto.auth.ChangePasswordRequestDto
 import com.simbiri.presentation.routes.dto.auth.EmailVerificationDto
+import com.simbiri.presentation.routes.dto.analytics.AnalyticsEventsDto
+import com.simbiri.presentation.routes.dto.analytics.AnalyticsSummaryDto
 import com.simbiri.presentation.routes.dto.auth.LoginRequestDto
+import com.simbiri.presentation.routes.dto.progress.EmotionReadingDto
+import com.simbiri.presentation.routes.dto.progress.EmotionReadingsDto
 import com.simbiri.presentation.routes.dto.auth.PasswordResetConfirmationDto
 import com.simbiri.presentation.routes.dto.auth.PasswordResetRequestDto
 import com.simbiri.presentation.routes.dto.auth.RefreshTokenRequestDto
@@ -220,6 +224,17 @@ val API_ENDPOINTS: List<Endpoint> = listOf(
         success = HttpStatusCode.NoContent,
     ),
     Endpoint(
+        "My progress", Get, "/me/therapy-runs/{runId}/emotions",
+        "Emotion results of one of my runs",
+        response = describe<List<EmotionReadingDto>>(),
+    ),
+    Endpoint(
+        "My progress", Post, "/me/therapy-runs/{runId}/emotions",
+        "Add emotion results from the device, up to 60 per run; needs camera or microphone consent",
+        request = describe<EmotionReadingsDto>(),
+        success = HttpStatusCode.NoContent,
+    ),
+    Endpoint(
         "My progress", Get, "/me/journey",
         "My streaks, totals, and mood trend",
         query = listOf(
@@ -248,6 +263,20 @@ val API_ENDPOINTS: List<Endpoint> = listOf(
             QueryParameter("locale", "A language tag, such as en-KE."),
         ),
         response = describe<RecommendationsResponseDto>(),
+    ),
+
+    // Analytics
+    Endpoint(
+        "Analytics", Post, "/me/analytics-events",
+        "Send usage events, up to 100 at a time; needs analytics consent",
+        request = describe<AnalyticsEventsDto>(),
+        success = HttpStatusCode.NoContent,
+    ),
+    Endpoint(
+        "Analytics", Get, "/management/analytics",
+        "Usage totals across all users (administrators, developers)",
+        query = listOf(QueryParameter("days", "How many past days to include, 1 to 365. Default 30.", "integer")),
+        response = describe<AnalyticsSummaryDto>(),
     ),
 
     // Users

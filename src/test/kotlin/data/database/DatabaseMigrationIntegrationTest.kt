@@ -10,6 +10,9 @@ import com.simbiri.data.database.entity.community.CommunitySocialLinkTable
 import com.simbiri.data.database.entity.community.CommunityTable
 import com.simbiri.data.database.entity.preferences.UserAvoidedContentTable
 import com.simbiri.data.database.entity.preferences.UserConsentTable
+import com.simbiri.data.database.entity.analytics.AnalyticsEventTable
+import com.simbiri.data.database.entity.analytics.AnalyticsIdentityTable
+import com.simbiri.data.database.entity.progress.EmotionReadingTable
 import com.simbiri.data.database.entity.progress.TherapyModuleProgressTable
 import com.simbiri.data.database.entity.progress.TherapySessionRunTable
 import com.simbiri.data.database.entity.progress.WellbeingCheckTable
@@ -86,6 +89,9 @@ class DatabaseMigrationIntegrationTest {
                 UserAvoidedContentTable,
                 PasswordResetCodeTable,
                 EmailVerificationCodeTable,
+                AnalyticsIdentityTable,
+                AnalyticsEventTable,
+                EmotionReadingTable,
                 withLogs = false,
             )
         }

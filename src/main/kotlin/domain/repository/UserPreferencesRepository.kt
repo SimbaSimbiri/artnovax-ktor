@@ -25,6 +25,9 @@ interface UserPreferencesRepository {
 
     /**
      * Adds a decision without removing earlier ones.
+     *
+     * A refusal also deletes the data that was collected with that consent,
+     * in the same transaction.
      */
     suspend fun recordConsent(
         userId: UserId,

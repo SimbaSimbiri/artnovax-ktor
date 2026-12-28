@@ -1,5 +1,6 @@
 package com.simbiri.data.repository
 
+import com.simbiri.data.database.entity.analytics.AnalyticsIdentityTable
 import com.simbiri.data.database.entity.auth.AuthenticationCredentialTable
 import com.simbiri.data.database.entity.auth.EmailVerificationCodeTable
 import com.simbiri.data.database.entity.auth.PasswordResetCodeTable
@@ -74,6 +75,7 @@ class AccountRepoImpl(
         CommunityJoinRequestTable.deleteWhere { CommunityJoinRequestTable.userId eq id }
         SocialLinkTable.deleteWhere { SocialLinkTable.userId eq id }
         TherapySessionRunTable.deleteWhere { TherapySessionRunTable.userId eq id }
+        AnalyticsIdentityTable.deleteWhere { AnalyticsIdentityTable.userId eq id }
         WellbeingCheckTable.deleteWhere { WellbeingCheckTable.userId eq id }
         UserConsentTable.deleteWhere { UserConsentTable.userId eq id }
         UserAvoidedContentTable.deleteWhere { UserAvoidedContentTable.userId eq id }

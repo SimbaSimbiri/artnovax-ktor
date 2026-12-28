@@ -10,6 +10,10 @@ import com.simbiri.data.email.ResendEmailSender
 import com.simbiri.data.email.ResendSettings
 import com.simbiri.data.email.UnconfiguredEmailSender
 import com.simbiri.data.repository.AccountRepoImpl
+import com.simbiri.data.repository.AnalyticsRepoImpl
+import com.simbiri.data.repository.EmotionReadingRepoImpl
+import com.simbiri.domain.repository.AnalyticsRepository
+import com.simbiri.domain.repository.EmotionReadingRepository
 import com.simbiri.data.repository.EmailCodeRepoImpl
 import com.simbiri.domain.email.EmailSender
 import com.simbiri.domain.repository.EmailCodeRepository
@@ -114,6 +118,8 @@ val dataModule = module {
     singleOf(::TherapyAssetRepoImpl).bind<TherapyAssetRepository>()
     singleOf(::TherapyProgressRepoImpl).bind<TherapyProgressRepository>()
     singleOf(::UserPreferencesRepoImpl).bind<UserPreferencesRepository>()
+    singleOf(::AnalyticsRepoImpl).bind<AnalyticsRepository>()
+    singleOf(::EmotionReadingRepoImpl).bind<EmotionReadingRepository>()
     // s3 asset uploads for modules
     single {
         val regionName = System.getenv("AWS_REGION") ?: "us-east-1"

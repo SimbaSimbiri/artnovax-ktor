@@ -3,6 +3,8 @@ package com.simbiri.support.database
 import com.simbiri.data.database.DatabaseMigrator
 import com.simbiri.data.database.entity.user.UserTable
 import com.simbiri.data.repository.AccountRepoImpl
+import com.simbiri.data.repository.AnalyticsRepoImpl
+import com.simbiri.data.repository.EmotionReadingRepoImpl
 import com.simbiri.data.repository.AuthenticationCredentialRepoImpl
 import com.simbiri.data.repository.CommunityRepoImpl
 import com.simbiri.data.repository.TherapyAssetRepoImpl
@@ -14,6 +16,8 @@ import com.simbiri.data.repository.UserRepoImpl
 import com.simbiri.domain.model.user.UserType
 import com.simbiri.data.security.Argon2PasswordHasher
 import com.simbiri.domain.repository.AccountRepository
+import com.simbiri.domain.repository.AnalyticsRepository
+import com.simbiri.domain.repository.EmotionReadingRepository
 import com.simbiri.domain.repository.AuthenticationCredentialMutationRepository
 import com.simbiri.domain.repository.AuthenticationCredentialRepository
 import com.simbiri.domain.repository.CommunityRepository
@@ -91,6 +95,8 @@ abstract class ApiPostgresTest {
                     single<UserRegistrationRepository> { UserRegistrationRepoImpl(database, clock = get()) }
                     single<EmailCodeRepository> { EmailCodeRepoImpl(database) }
                     single<EmailSender> { emailSender }
+                    single<AnalyticsRepository> { AnalyticsRepoImpl(database) }
+                    single<EmotionReadingRepository> { EmotionReadingRepoImpl(database) }
                     single<TherapyContentRepository> { TherapyContentRepoImpl(database) }
                     single<TherapyAssetRepository> { TherapyAssetRepoImpl(database) }
                     single<TherapyProgressRepository> { TherapyProgressRepoImpl(database, clock = get()) }

@@ -1,6 +1,7 @@
 package com.simbiri.presentation.config
 
 import com.simbiri.application.account.*
+import com.simbiri.application.analytics.*
 import com.simbiri.domain.health.DatabaseHealth
 import io.ktor.server.plugins.ratelimit.rateLimit
 import com.simbiri.application.community.joinrequest.*
@@ -108,6 +109,12 @@ fun Application.configureRouting() {
     val exportAccountUseCase: ExportAccountUseCase by inject()
     val getAccountDeletionPlanUseCase: GetAccountDeletionPlanUseCase by inject()
     val deleteAccountUseCase: DeleteAccountUseCase by inject()
+
+    // Consent-based analytics and emotion readings
+    val recordAnalyticsEventsUseCase: RecordAnalyticsEventsUseCase by inject()
+    val getAnalyticsSummaryUseCase: GetAnalyticsSummaryUseCase by inject()
+    val recordEmotionReadingsUseCase: RecordEmotionReadingsUseCase by inject()
+    val getEmotionReadingsUseCase: GetEmotionReadingsUseCase by inject()
 
     // Preferences and recommendations
     val getConsentsUseCase: GetConsentsUseCase by inject()
@@ -242,6 +249,13 @@ fun Application.configureRouting() {
                 emailVerificationRoutes(
                     sendEmailVerificationUseCase = sendEmailVerificationUseCase,
                     confirmEmailVerificationUseCase = confirmEmailVerificationUseCase,
+                )
+
+                analyticsRoutes(
+                    recordAnalyticsEventsUseCase = recordAnalyticsEventsUseCase,
+                    getAnalyticsSummaryUseCase = getAnalyticsSummaryUseCase,
+                    recordEmotionReadingsUseCase = recordEmotionReadingsUseCase,
+                    getEmotionReadingsUseCase = getEmotionReadingsUseCase,
                 )
 
                 accountRoutes(

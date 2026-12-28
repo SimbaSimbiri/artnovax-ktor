@@ -1,12 +1,16 @@
 package com.simbiri.data.repository
 
+import com.simbiri.data.database.entity.analytics.AnalyticsIdentityTable
 import com.simbiri.data.database.entity.preferences.UserAvoidedContentTable
 import com.simbiri.data.database.entity.preferences.UserConsentTable
+import com.simbiri.data.database.entity.progress.EmotionReadingTable
+import com.simbiri.data.database.entity.progress.TherapySessionRunTable
 import com.simbiri.data.database.utils.dbQuery
 import com.simbiri.data.repository.util.databaseError
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.preferences.ConsentDecision
 import com.simbiri.domain.model.preferences.ConsentType
+import com.simbiri.domain.model.progress.EmotionSource
 import com.simbiri.domain.model.therapy.TherapyContraindication
 import com.simbiri.domain.repository.UserPreferencesRepository
 import com.simbiri.domain.util.DataError
@@ -14,6 +18,9 @@ import com.simbiri.domain.util.ResultType
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.exposed.sql.Database
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.inList
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.inSubQuery
+import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.batchInsert
 import org.jetbrains.exposed.sql.deleteWhere
 import org.jetbrains.exposed.sql.insert
@@ -46,7 +53,10 @@ class UserPreferencesRepoImpl(
             row[isGranted] = decision.isGranted
             row[decidedAt] = decision.decidedAt
         }
-        Unit
+
+        if (!decision.isGranted) {
+            deleteDataCollectedWith(decision.type, userId)
+        }
     }
 
     override suspend fun getAvoidedContent(
@@ -83,6 +93,30 @@ class UserPreferencesRepoImpl(
                     decidedAt = row[UserConsentTable.decidedAt],
                 )
             }
+
+    private fun deleteDataCollectedWith(
+        type: ConsentType,
+        userId: UserId,
+    ) {
+        when (type) {
+            // Deletes the events as well.
+            ConsentType.ANALYTICS ->
+                AnalyticsIdentityTable.deleteWhere { AnalyticsIdentityTable.userId eq userId.value }
+
+            ConsentType.CAMERA_EMOTION_SENSING, ConsentType.MICROPHONE_EMOTION_SENSING -> {
+                val sources = EmotionSource.entries.filter { it.requiredConsent == type }.map { it.name }
+                val runs = TherapySessionRunTable.select(TherapySessionRunTable.id)
+                    .where { TherapySessionRunTable.userId eq userId.value }
+
+                EmotionReadingTable.deleteWhere {
+                    (emotionSource inList sources) and (runId inSubQuery runs)
+                }
+            }
+
+            // These only decide how existing data may be used.
+            ConsentType.PERSONALIZATION, ConsentType.MODEL_TRAINING -> Unit
+        }
+    }
 
     private suspend fun <T> query(
         operation: String,
