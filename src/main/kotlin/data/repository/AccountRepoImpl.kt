@@ -14,6 +14,7 @@ import com.simbiri.data.database.entity.preferences.UserAvoidedContentTable
 import com.simbiri.data.database.entity.preferences.UserConsentTable
 import com.simbiri.data.database.entity.progress.TherapySessionRunTable
 import com.simbiri.data.database.entity.progress.WellbeingCheckTable
+import com.simbiri.data.database.entity.safety.ContentReportTable
 import com.simbiri.data.database.entity.social.SocialLinkTable
 import com.simbiri.data.database.entity.therapy.TherapySessionTable
 import com.simbiri.data.database.entity.user.UserTable
@@ -77,6 +78,7 @@ class AccountRepoImpl(
         SocialLinkTable.deleteWhere { SocialLinkTable.userId eq id }
         TherapySessionRunTable.deleteWhere { TherapySessionRunTable.userId eq id }
         AnalyticsIdentityTable.deleteWhere { AnalyticsIdentityTable.userId eq id }
+        ContentReportTable.deleteWhere { ContentReportTable.reporterId eq id }
         WellbeingCheckTable.deleteWhere { WellbeingCheckTable.userId eq id }
         ReminderSettingsTable.deleteWhere { ReminderSettingsTable.userId eq id }
         UserConsentTable.deleteWhere { UserConsentTable.userId eq id }

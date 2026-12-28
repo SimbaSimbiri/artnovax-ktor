@@ -8,12 +8,14 @@ import com.simbiri.domain.model.preferences.ReminderSettings
 import com.simbiri.domain.model.analytics.AnalyticsEvent
 import com.simbiri.domain.model.progress.EmotionReading
 import com.simbiri.domain.model.progress.WellbeingCheck
+import com.simbiri.domain.model.safety.ContentReportRecord
 import com.simbiri.domain.model.therapy.TherapyContraindication
 import com.simbiri.domain.model.therapy.TherapyRunRecord
 import com.simbiri.domain.model.therapy.TherapySession
 import com.simbiri.domain.model.user.User
 import com.simbiri.domain.repository.AccountRepository
 import com.simbiri.domain.repository.AnalyticsRepository
+import com.simbiri.domain.repository.ContentReportRepository
 import com.simbiri.domain.repository.EmotionReadingRepository
 import com.simbiri.domain.repository.TherapyContentRepository
 import com.simbiri.domain.repository.TherapyProgressRepository
@@ -34,6 +36,7 @@ data class AccountExport(
     val wellbeingChecks: List<WellbeingCheck>,
     val emotionReadings: List<EmotionReading>,
     val analyticsEvents: List<AnalyticsEvent>,
+    val contentReports: List<ContentReportRecord>,
     val authoredContent: List<TherapySession>,
 )
 
@@ -52,6 +55,7 @@ class ExportAccountUseCase(
     private val contentRepository: TherapyContentRepository,
     private val emotionReadingRepository: EmotionReadingRepository,
     private val analyticsRepository: AnalyticsRepository,
+    private val contentReportRepository: ContentReportRepository,
     private val clock: Clock,
 ) {
 
@@ -73,6 +77,7 @@ class ExportAccountUseCase(
                         .getWellbeingChecks(userId, limit = Int.MAX_VALUE).orAbort(),
                     emotionReadings = emotionReadingRepository.getReadings(userId).orAbort(),
                     analyticsEvents = analyticsRepository.getEvents(userId).orAbort(),
+                    contentReports = contentReportRepository.getReportsBy(userId).orAbort(),
                     authoredContent = contentRepository.getTherapySessions(authorId = userId).orAbort(),
                 )
             )

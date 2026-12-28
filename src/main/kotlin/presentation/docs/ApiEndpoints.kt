@@ -35,6 +35,13 @@ import com.simbiri.presentation.routes.dto.progress.WellbeingCheckDto
 import com.simbiri.presentation.routes.dto.progress.WellbeingCheckResponseDto
 import com.simbiri.presentation.routes.dto.recommendation.RecommendationsResponseDto
 import com.simbiri.presentation.routes.dto.therapy.TherapyAssetDownloadGrantResponseDto
+import com.simbiri.presentation.routes.dto.safety.ContentReportCreatedDto
+import com.simbiri.presentation.routes.dto.safety.ContentReportDecisionDto
+import com.simbiri.presentation.routes.dto.safety.ContentReportDto
+import com.simbiri.presentation.routes.dto.safety.ContentReportRequestDto
+import com.simbiri.presentation.routes.dto.safety.CrisisResourceDto
+import com.simbiri.presentation.routes.dto.safety.CrisisResourceUpsertDto
+import com.simbiri.presentation.routes.dto.safety.ManagedCrisisResourceDto
 import com.simbiri.presentation.routes.dto.therapy.management.ConfirmTherapyAssetUploadRequestDto
 import com.simbiri.presentation.routes.dto.therapy.management.ConfirmedTherapyAssetResponseDto
 import com.simbiri.presentation.routes.dto.therapy.management.CreateTherapyModuleRequestDto
@@ -427,6 +434,57 @@ val API_ENDPOINTS: List<Endpoint> = listOf(
         "A temporary download link for a file",
         access = Access.PUBLIC,
         response = describe<TherapyAssetDownloadGrantResponseDto>(),
+    ),
+
+    // Safety
+    Endpoint(
+        "Safety", Get, "/crisis-resources",
+        "Contacts for people in crisis, for one country and then everywhere",
+        access = Access.PUBLIC,
+        query = listOf(QueryParameter("country", "An ISO country code, such as KE.")),
+        response = describe<List<CrisisResourceDto>>(),
+    ),
+    Endpoint(
+        "Safety", Post, "/therapy-sessions/{therapySessionId}/reports",
+        "Report a problem with a session; staff never see who sent it",
+        request = describe<ContentReportRequestDto>(),
+        success = HttpStatusCode.Created,
+        response = describe<ContentReportCreatedDto>(),
+    ),
+    Endpoint(
+        "Safety", Get, "/management/content-reports",
+        "Reports about my content, or all of them for administrators and developers",
+        query = PAGING + listOf(QueryParameter("status", "OPEN, RESOLVED, or DISMISSED. Default OPEN.")),
+        response = describe<List<ContentReportDto>>(),
+    ),
+    Endpoint(
+        "Safety", Put, "/management/content-reports/{reportId}",
+        "Close a report (administrators, developers)",
+        request = describe<ContentReportDecisionDto>(),
+        success = HttpStatusCode.NoContent,
+    ),
+    Endpoint(
+        "Safety", Get, "/management/crisis-resources",
+        "All crisis contacts and whether they need checking (psychologists, administrators, developers)",
+        response = describe<List<ManagedCrisisResourceDto>>(),
+    ),
+    Endpoint(
+        "Safety", Post, "/management/crisis-resources",
+        "Add a crisis contact whose details you have checked",
+        request = describe<CrisisResourceUpsertDto>(),
+        success = HttpStatusCode.Created,
+        response = describe<ManagedCrisisResourceDto>(),
+    ),
+    Endpoint(
+        "Safety", Put, "/management/crisis-resources/{resourceId}",
+        "Update a crisis contact, or confirm that it is still right",
+        request = describe<CrisisResourceUpsertDto>(),
+        response = describe<ManagedCrisisResourceDto>(),
+    ),
+    Endpoint(
+        "Safety", Delete, "/management/crisis-resources/{resourceId}",
+        "Remove a crisis contact",
+        success = HttpStatusCode.NoContent,
     ),
 
     // Therapy management

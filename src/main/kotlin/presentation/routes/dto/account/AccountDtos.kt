@@ -15,6 +15,8 @@ import com.simbiri.presentation.routes.dto.progress.TherapyRunResponseDto
 import com.simbiri.presentation.routes.dto.progress.toExportDto
 import com.simbiri.presentation.routes.dto.progress.WellbeingCheckResponseDto
 import com.simbiri.presentation.routes.dto.progress.toResponseDto
+import com.simbiri.presentation.routes.dto.safety.ContentReportDto
+import com.simbiri.presentation.routes.dto.safety.toDto
 import com.simbiri.presentation.routes.dto.therapy.management.ManagedTherapySessionResponseDto
 import com.simbiri.presentation.routes.dto.therapy.management.toManagedResponseDto
 import com.simbiri.presentation.routes.dto.user.current.CurrentUserResponseDto
@@ -59,6 +61,7 @@ data class AccountExportDto(
     val wellbeingChecks: List<WellbeingCheckResponseDto>,
     val emotionReadings: List<ExportedEmotionReadingDto>,
     val analyticsEvents: List<AnalyticsEventDto>,
+    val contentReports: List<ContentReportDto>,
     val authoredTherapyContent: List<ManagedTherapySessionResponseDto>,
 )
 
@@ -101,5 +104,6 @@ fun AccountExport.toResponseDto() = AccountExportDto(
     wellbeingChecks = wellbeingChecks.map { it.toResponseDto() },
     emotionReadings = emotionReadings.map { it.toExportDto() },
     analyticsEvents = analyticsEvents.map { it.toDto() },
+    contentReports = contentReports.map { it.toDto() },
     authoredTherapyContent = authoredContent.map { it.toManagedResponseDto() },
 )

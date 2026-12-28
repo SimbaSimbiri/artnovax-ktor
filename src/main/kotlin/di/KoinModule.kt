@@ -11,6 +11,10 @@ import com.simbiri.data.email.ResendSettings
 import com.simbiri.data.email.UnconfiguredEmailSender
 import com.simbiri.data.repository.AccountRepoImpl
 import com.simbiri.data.repository.AnalyticsRepoImpl
+import com.simbiri.data.repository.ContentReportRepoImpl
+import com.simbiri.data.repository.CrisisResourceRepoImpl
+import com.simbiri.domain.repository.ContentReportRepository
+import com.simbiri.domain.repository.CrisisResourceRepository
 import com.simbiri.data.repository.EmotionReadingRepoImpl
 import com.simbiri.domain.repository.AnalyticsRepository
 import com.simbiri.domain.repository.EmotionReadingRepository
@@ -119,6 +123,8 @@ val dataModule = module {
     singleOf(::TherapyProgressRepoImpl).bind<TherapyProgressRepository>()
     singleOf(::UserPreferencesRepoImpl).bind<UserPreferencesRepository>()
     singleOf(::AnalyticsRepoImpl).bind<AnalyticsRepository>()
+    singleOf(::CrisisResourceRepoImpl).bind<CrisisResourceRepository>()
+    singleOf(::ContentReportRepoImpl).bind<ContentReportRepository>()
     singleOf(::EmotionReadingRepoImpl).bind<EmotionReadingRepository>()
     // s3 asset uploads for modules
     single {

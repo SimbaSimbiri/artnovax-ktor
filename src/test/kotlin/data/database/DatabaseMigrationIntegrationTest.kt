@@ -17,6 +17,8 @@ import com.simbiri.data.database.entity.progress.EmotionReadingTable
 import com.simbiri.data.database.entity.progress.TherapyModuleProgressTable
 import com.simbiri.data.database.entity.progress.TherapySessionRunTable
 import com.simbiri.data.database.entity.progress.WellbeingCheckTable
+import com.simbiri.data.database.entity.safety.ContentReportTable
+import com.simbiri.data.database.entity.safety.CrisisResourceTable
 import com.simbiri.data.database.entity.social.SocialLinkTable
 import com.simbiri.data.database.entity.social.SocialPlatformTable
 import com.simbiri.data.database.entity.therapy.TherapyAssetTable
@@ -94,6 +96,8 @@ class DatabaseMigrationIntegrationTest {
                 AnalyticsEventTable,
                 EmotionReadingTable,
                 ReminderSettingsTable,
+                CrisisResourceTable,
+                ContentReportTable,
                 withLogs = false,
             )
         }

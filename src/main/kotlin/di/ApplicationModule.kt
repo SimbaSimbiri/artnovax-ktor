@@ -19,6 +19,7 @@ import com.simbiri.application.auth.SendEmailVerificationUseCase
 import com.simbiri.application.auth.ResetPasswordUseCase
 import com.simbiri.application.community.*
 import com.simbiri.application.preferences.*
+import com.simbiri.application.safety.*
 import com.simbiri.application.progress.*
 import com.simbiri.application.recommendation.GetRecommendationsUseCase
 import com.simbiri.domain.recommendation.RuleBasedSessionRecommender
@@ -178,6 +179,13 @@ val applicationModule = module {
     singleOf(::RecordEmotionReadingsUseCase)
     singleOf(::GetEmotionReadingsUseCase)
     singleOf(::DeleteOldAnalyticsUseCase)
+
+    // Safety
+    singleOf(::GetCrisisResourcesUseCase)
+    singleOf(::ManageCrisisResourcesUseCase)
+    singleOf(::ReportContentUseCase)
+    singleOf(::GetContentReportsUseCase)
+    singleOf(::CloseContentReportUseCase)
 
     // Recommendations
     single<SessionRecommender> { RuleBasedSessionRecommender() }

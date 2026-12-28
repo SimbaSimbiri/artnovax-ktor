@@ -7,6 +7,8 @@ import com.simbiri.domain.health.DatabaseHealth
 import com.simbiri.domain.email.EmailSender
 import com.simbiri.domain.repository.AccountRepository
 import com.simbiri.domain.repository.AnalyticsRepository
+import com.simbiri.domain.repository.ContentReportRepository
+import com.simbiri.domain.repository.CrisisResourceRepository
 import com.simbiri.domain.repository.EmotionReadingRepository
 import com.simbiri.domain.repository.EmailCodeRepository
 import com.simbiri.domain.repository.AuthenticationCredentialMutationRepository
@@ -80,6 +82,8 @@ private val stubInfrastructureModule = module {
     single { unusedStub<EmailCodeRepository>() }
     single { unusedStub<EmailSender>() }
     single { unusedStub<AnalyticsRepository>() }
+    single { unusedStub<CrisisResourceRepository>() }
+    single { unusedStub<ContentReportRepository>() }
     single { unusedStub<EmotionReadingRepository>() }
     single { unusedStub<DatabaseHealth>() }
     single { unusedStub<UserRegistrationRepository>() }

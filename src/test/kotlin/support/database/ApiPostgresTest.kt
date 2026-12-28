@@ -4,6 +4,8 @@ import com.simbiri.data.database.DatabaseMigrator
 import com.simbiri.data.database.entity.user.UserTable
 import com.simbiri.data.repository.AccountRepoImpl
 import com.simbiri.data.repository.AnalyticsRepoImpl
+import com.simbiri.data.repository.ContentReportRepoImpl
+import com.simbiri.data.repository.CrisisResourceRepoImpl
 import com.simbiri.data.repository.EmotionReadingRepoImpl
 import com.simbiri.data.repository.AuthenticationCredentialRepoImpl
 import com.simbiri.data.repository.CommunityRepoImpl
@@ -17,6 +19,8 @@ import com.simbiri.domain.model.user.UserType
 import com.simbiri.data.security.Argon2PasswordHasher
 import com.simbiri.domain.repository.AccountRepository
 import com.simbiri.domain.repository.AnalyticsRepository
+import com.simbiri.domain.repository.ContentReportRepository
+import com.simbiri.domain.repository.CrisisResourceRepository
 import com.simbiri.domain.repository.EmotionReadingRepository
 import com.simbiri.domain.repository.AuthenticationCredentialMutationRepository
 import com.simbiri.domain.repository.AuthenticationCredentialRepository
@@ -49,9 +53,7 @@ import io.ktor.server.testing.testApplication
 import org.jetbrains.exposed.sql.Database
 import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.transactions.transaction
-import org.junit.AfterClass
 import org.junit.Before
-import org.junit.BeforeClass
 import org.koin.dsl.module
 import org.postgresql.ds.PGSimpleDataSource
 import org.testcontainers.postgresql.PostgreSQLContainer
@@ -75,7 +77,7 @@ abstract class ApiPostgresTest {
     @Before
     fun clearDatabase() {
         transaction(database) {
-            exec("TRUNCATE users, communities, therapy_sessions CASCADE")
+            exec("TRUNCATE users, communities, therapy_sessions, crisis_resources CASCADE")
         }
     }
 
@@ -96,6 +98,8 @@ abstract class ApiPostgresTest {
                     single<EmailCodeRepository> { EmailCodeRepoImpl(database) }
                     single<EmailSender> { emailSender }
                     single<AnalyticsRepository> { AnalyticsRepoImpl(database) }
+                    single<CrisisResourceRepository> { CrisisResourceRepoImpl(database) }
+                    single<ContentReportRepository> { ContentReportRepoImpl(database) }
                     single<EmotionReadingRepository> { EmotionReadingRepoImpl(database) }
                     single<TherapyContentRepository> { TherapyContentRepoImpl(database) }
                     single<TherapyAssetRepository> { TherapyAssetRepoImpl(database) }
@@ -157,16 +161,15 @@ abstract class ApiPostgresTest {
     }
 
     companion object {
-        private val postgres = PostgreSQLContainer("postgres:16-alpine")
 
+        /**
+         * Shared by all test classes, because starting PostgreSQL takes far
+         * longer than clearing it. Testcontainers removes it when the tests
+         * end.
+         */
         @JvmStatic
-        protected lateinit var database: Database
-
-        @JvmStatic
-        @BeforeClass
-        fun startPostgres() {
-            postgres.start()
-
+        protected val database: Database by lazy {
+            val postgres = PostgreSQLContainer("postgres:16-alpine").apply { start() }
             val dataSource = PGSimpleDataSource().apply {
                 setURL(postgres.jdbcUrl)
                 user = postgres.username
@@ -174,13 +177,7 @@ abstract class ApiPostgresTest {
             }
 
             DatabaseMigrator.migrate(dataSource)
-            database = Database.connect(dataSource)
-        }
-
-        @JvmStatic
-        @AfterClass
-        fun stopPostgres() {
-            postgres.stop()
+            Database.connect(dataSource)
         }
     }
 }
