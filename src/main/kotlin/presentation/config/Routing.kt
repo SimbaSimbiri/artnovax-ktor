@@ -117,6 +117,8 @@ fun Application.configureRouting() {
     val getEmotionReadingsUseCase: GetEmotionReadingsUseCase by inject()
 
     // Preferences and recommendations
+    val getReminderScheduleUseCase: GetReminderScheduleUseCase by inject()
+    val updateReminderSettingsUseCase: UpdateReminderSettingsUseCase by inject()
     val getConsentsUseCase: GetConsentsUseCase by inject()
     val decideConsentUseCase: DecideConsentUseCase by inject()
     val getAvoidedContentUseCase: GetAvoidedContentUseCase by inject()
@@ -269,6 +271,8 @@ fun Application.configureRouting() {
                     decideConsentUseCase = decideConsentUseCase,
                     getAvoidedContentUseCase = getAvoidedContentUseCase,
                     updateAvoidedContentUseCase = updateAvoidedContentUseCase,
+                    getReminderScheduleUseCase = getReminderScheduleUseCase,
+                    updateReminderSettingsUseCase = updateReminderSettingsUseCase,
                 )
 
                 recommendationRoutes(

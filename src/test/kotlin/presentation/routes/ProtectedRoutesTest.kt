@@ -56,6 +56,8 @@ class ProtectedRoutesTest {
         Put to "/me/consents/PERSONALIZATION",
         Get to "/me/content-preferences",
         Put to "/me/content-preferences",
+        Get to "/me/reminders",
+        Put to "/me/reminders",
         Get to "/me/recommendations",
 
         Put to "/management/users/$id/type",

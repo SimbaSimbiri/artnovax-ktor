@@ -8,6 +8,7 @@ import com.simbiri.data.database.entity.community.CommunityJoinRequestTable
 import com.simbiri.data.database.entity.community.CommunityMemberTable
 import com.simbiri.data.database.entity.community.CommunitySocialLinkTable
 import com.simbiri.data.database.entity.community.CommunityTable
+import com.simbiri.data.database.entity.preferences.ReminderSettingsTable
 import com.simbiri.data.database.entity.preferences.UserAvoidedContentTable
 import com.simbiri.data.database.entity.preferences.UserConsentTable
 import com.simbiri.data.database.entity.analytics.AnalyticsEventTable
@@ -92,6 +93,7 @@ class DatabaseMigrationIntegrationTest {
                 AnalyticsIdentityTable,
                 AnalyticsEventTable,
                 EmotionReadingTable,
+                ReminderSettingsTable,
                 withLogs = false,
             )
         }

@@ -26,6 +26,8 @@ import com.simbiri.presentation.routes.dto.community.CommunityUpsertDto
 import com.simbiri.presentation.routes.dto.preferences.ConsentDecisionDto
 import com.simbiri.presentation.routes.dto.preferences.ConsentResponseDto
 import com.simbiri.presentation.routes.dto.preferences.ContentPreferencesDto
+import com.simbiri.presentation.routes.dto.preferences.ReminderScheduleDto
+import com.simbiri.presentation.routes.dto.preferences.ReminderSettingsDto
 import com.simbiri.presentation.routes.dto.progress.JourneyResponseDto
 import com.simbiri.presentation.routes.dto.progress.TherapyRunResponseDto
 import com.simbiri.presentation.routes.dto.progress.TherapyRunSyncDto
@@ -195,6 +197,17 @@ val API_ENDPOINTS: List<Endpoint> = listOf(
         "Replace the content I want to avoid",
         request = describe<ContentPreferencesDto>(),
         response = describe<ContentPreferencesDto>(),
+    ),
+    Endpoint(
+        "My preferences", Get, "/me/reminders",
+        "My reminder settings and when to show the next notifications",
+        response = describe<ReminderScheduleDto>(),
+    ),
+    Endpoint(
+        "My preferences", Put, "/me/reminders",
+        "Replace my reminder settings",
+        request = describe<ReminderSettingsDto>(),
+        response = describe<ReminderScheduleDto>(),
     ),
 
     // My progress

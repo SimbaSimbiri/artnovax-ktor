@@ -1,6 +1,7 @@
 package com.simbiri.data.repository
 
 import com.simbiri.data.database.entity.analytics.AnalyticsIdentityTable
+import com.simbiri.data.database.entity.preferences.ReminderSettingsTable
 import com.simbiri.data.database.entity.preferences.UserAvoidedContentTable
 import com.simbiri.data.database.entity.preferences.UserConsentTable
 import com.simbiri.data.database.entity.progress.EmotionReadingTable
@@ -10,6 +11,8 @@ import com.simbiri.data.repository.util.databaseError
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.preferences.ConsentDecision
 import com.simbiri.domain.model.preferences.ConsentType
+import com.simbiri.domain.model.preferences.ReminderFrequency
+import com.simbiri.domain.model.preferences.ReminderSettings
 import com.simbiri.domain.model.progress.EmotionSource
 import com.simbiri.domain.model.therapy.TherapyContraindication
 import com.simbiri.domain.repository.UserPreferencesRepository
@@ -25,6 +28,10 @@ import org.jetbrains.exposed.sql.batchInsert
 import org.jetbrains.exposed.sql.deleteWhere
 import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.selectAll
+import org.jetbrains.exposed.sql.upsert
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.ZoneId
 
 class UserPreferencesRepoImpl(
     private val db: Database,
@@ -57,6 +64,45 @@ class UserPreferencesRepoImpl(
         if (!decision.isGranted) {
             deleteDataCollectedWith(decision.type, userId)
         }
+    }
+
+    override suspend fun getReminderSettings(
+        userId: UserId,
+    ): ResultType<ReminderSettings?, DataError> = query("getReminderSettings", userId) {
+        ReminderSettingsTable.selectAll()
+            .where { ReminderSettingsTable.userId eq userId.value }
+            .singleOrNull()
+            ?.let { row ->
+                ReminderSettings(
+                    isReminderEnabled = row[ReminderSettingsTable.isReminderEnabled],
+                    frequency = ReminderFrequency.valueOf(row[ReminderSettingsTable.frequency]),
+                    weeklyDay = DayOfWeek.valueOf(row[ReminderSettingsTable.weeklyDay]),
+                    reminderTime = row[ReminderSettingsTable.reminderTime],
+                    quietFrom = row[ReminderSettingsTable.quietFrom],
+                    quietUntil = row[ReminderSettingsTable.quietUntil],
+                    isNudgeEnabled = row[ReminderSettingsTable.isNudgeEnabled],
+                    timeZone = ZoneId.of(row[ReminderSettingsTable.timeZone]),
+                )
+            }
+    }
+
+    override suspend fun saveReminderSettings(
+        userId: UserId,
+        settings: ReminderSettings,
+    ): ResultType<Unit, DataError> = query("saveReminderSettings", userId) {
+        ReminderSettingsTable.upsert { row ->
+            row[ReminderSettingsTable.userId] = userId.value
+            row[isReminderEnabled] = settings.isReminderEnabled
+            row[frequency] = settings.frequency.name
+            row[weeklyDay] = settings.weeklyDay.name
+            row[reminderTime] = settings.reminderTime
+            row[quietFrom] = settings.quietFrom
+            row[quietUntil] = settings.quietUntil
+            row[isNudgeEnabled] = settings.isNudgeEnabled
+            row[timeZone] = settings.timeZone.id
+            row[updatedAt] = Instant.now()
+        }
+        Unit
     }
 
     override suspend fun getAvoidedContent(

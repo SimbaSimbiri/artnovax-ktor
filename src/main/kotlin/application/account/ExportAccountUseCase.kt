@@ -4,6 +4,7 @@ import com.simbiri.domain.model.account.CommunityInvolvement
 import com.simbiri.domain.model.common.Timestamp
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.preferences.ConsentDecision
+import com.simbiri.domain.model.preferences.ReminderSettings
 import com.simbiri.domain.model.analytics.AnalyticsEvent
 import com.simbiri.domain.model.progress.EmotionReading
 import com.simbiri.domain.model.progress.WellbeingCheck
@@ -27,6 +28,7 @@ data class AccountExport(
     val user: User,
     val consentHistory: List<ConsentDecision>,
     val avoidedContent: Set<TherapyContraindication>,
+    val reminderSettings: ReminderSettings?,
     val communities: List<CommunityInvolvement>,
     val therapyRuns: List<TherapyRunRecord>,
     val wellbeingChecks: List<WellbeingCheck>,
@@ -63,6 +65,7 @@ class ExportAccountUseCase(
                     user = userRepository.getUserById(userId).orAbort(),
                     consentHistory = preferencesRepository.getConsentHistory(userId).orAbort(),
                     avoidedContent = preferencesRepository.getAvoidedContent(userId).orAbort(),
+                    reminderSettings = preferencesRepository.getReminderSettings(userId).orAbort(),
                     communities = accountRepository.getCommunityInvolvement(userId).orAbort(),
                     therapyRuns = progressRepository
                         .getRuns(userId, startedBefore = null, limit = Int.MAX_VALUE).orAbort(),

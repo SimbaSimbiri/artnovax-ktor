@@ -8,6 +8,8 @@ import com.simbiri.domain.model.preferences.ConsentType
 import com.simbiri.domain.model.therapy.TherapyContraindication
 import com.simbiri.presentation.routes.dto.analytics.AnalyticsEventDto
 import com.simbiri.presentation.routes.dto.analytics.toDto
+import com.simbiri.presentation.routes.dto.preferences.ReminderSettingsDto
+import com.simbiri.presentation.routes.dto.preferences.toDto
 import com.simbiri.presentation.routes.dto.progress.ExportedEmotionReadingDto
 import com.simbiri.presentation.routes.dto.progress.TherapyRunResponseDto
 import com.simbiri.presentation.routes.dto.progress.toExportDto
@@ -51,6 +53,7 @@ data class AccountExportDto(
     val profile: CurrentUserResponseDto,
     val consentHistory: List<ConsentRecordDto>,
     val avoidedContent: Set<TherapyContraindication>,
+    val reminderSettings: ReminderSettingsDto?,
     val communities: List<CommunityInvolvementDto>,
     val therapyRuns: List<TherapyRunResponseDto>,
     val wellbeingChecks: List<WellbeingCheckResponseDto>,
@@ -90,6 +93,7 @@ fun AccountExport.toResponseDto() = AccountExportDto(
     profile = user.toCurrentUserResponseDto(),
     consentHistory = consentHistory.map { ConsentRecordDto(it.type, it.isGranted, it.decidedAt.toString()) },
     avoidedContent = avoidedContent,
+    reminderSettings = reminderSettings?.toDto(),
     communities = communities.map {
         CommunityInvolvementDto(it.communityId.value.toString(), it.communityName, it.role, it.since.toString())
     },

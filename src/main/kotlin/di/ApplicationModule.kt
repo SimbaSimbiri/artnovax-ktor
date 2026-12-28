@@ -168,6 +168,8 @@ val applicationModule = module {
     singleOf(::DecideConsentUseCase)
     singleOf(::GetAvoidedContentUseCase)
     singleOf(::UpdateAvoidedContentUseCase)
+    singleOf(::GetReminderScheduleUseCase)
+    singleOf(::UpdateReminderSettingsUseCase)
 
     // Consent-based analytics and emotion readings
     singleOf(::ConsentGuard)
