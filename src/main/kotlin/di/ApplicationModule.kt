@@ -9,7 +9,14 @@ import com.simbiri.application.auth.ProvisionAuthenticationCredentialUseCase
 import com.simbiri.application.auth.RefreshAccessTokenUseCase
 import com.simbiri.application.auth.RegisterUserUseCase
 import com.simbiri.application.auth.ValidateAccessTokenSessionUseCase
+import com.simbiri.application.account.*
+import com.simbiri.application.auth.CurrentPasswordVerifier
 import com.simbiri.application.community.*
+import com.simbiri.application.preferences.*
+import com.simbiri.application.progress.*
+import com.simbiri.application.recommendation.GetRecommendationsUseCase
+import com.simbiri.domain.recommendation.RuleBasedSessionRecommender
+import com.simbiri.domain.recommendation.SessionRecommender
 import com.simbiri.application.community.context.CommunityContextLoader
 import com.simbiri.application.community.joinrequest.*
 import com.simbiri.application.community.member.*
@@ -129,6 +136,31 @@ val applicationModule = module {
     singleOf(::GetManagedTherapySessionsUseCase)
     singleOf(::GetManagedTherapySessionByIdUseCase)
     singleOf(::GetLatestManagedTherapySessionVersionUseCase)
+
+    // Therapy progress
+    singleOf(::SyncTherapyRunUseCase)
+    singleOf(::GetTherapyRunsUseCase)
+    singleOf(::GetTherapyRunUseCase)
+    singleOf(::DeleteTherapyRunUseCase)
+    singleOf(::GetJourneySummaryUseCase)
+    singleOf(::RecordWellbeingCheckUseCase)
+    singleOf(::GetWellbeingChecksUseCase)
+
+    // Account export and deletion
+    singleOf(::CurrentPasswordVerifier)
+    singleOf(::ExportAccountUseCase)
+    singleOf(::GetAccountDeletionPlanUseCase)
+    singleOf(::DeleteAccountUseCase)
+
+    // Consents and content preferences
+    singleOf(::GetConsentsUseCase)
+    singleOf(::DecideConsentUseCase)
+    singleOf(::GetAvoidedContentUseCase)
+    singleOf(::UpdateAvoidedContentUseCase)
+
+    // Recommendations
+    single<SessionRecommender> { RuleBasedSessionRecommender() }
+    singleOf(::GetRecommendationsUseCase)
 
     // s3 asset uploads
     // Therapy asset workflows

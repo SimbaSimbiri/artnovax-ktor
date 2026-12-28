@@ -35,9 +35,6 @@ value class TherapyAssetId(val value: UUID)
 value class TherapySessionRunId(val value: UUID)
 
 @JvmInline
-value class TherapyModuleProgressId(val value: UUID)
-
-@JvmInline
 value class ArtworkId(val value: UUID)
 
 @JvmInline
@@ -62,3 +59,7 @@ value class RefreshSessionId( val value: UUID,)
 value class RefreshTokenFamilyId( val value: UUID,)
 
 typealias Timestamp = Instant
+
+
+@JvmInline
+value class WellbeingCheckId(val value: UUID)

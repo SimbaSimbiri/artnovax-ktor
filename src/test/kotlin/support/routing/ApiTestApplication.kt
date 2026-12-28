@@ -3,6 +3,7 @@ package com.simbiri.support.routing
 import com.simbiri.di.applicationModule
 import com.simbiri.domain.repository.AccessTokenSessionCommandRepository
 import com.simbiri.domain.repository.AccessTokenSessionRepository
+import com.simbiri.domain.repository.AccountRepository
 import com.simbiri.domain.repository.AuthenticationCredentialMutationRepository
 import com.simbiri.domain.repository.AuthenticationCredentialRepository
 import com.simbiri.domain.repository.CommunityRepository
@@ -10,6 +11,8 @@ import com.simbiri.domain.repository.RefreshSessionCleanupRepository
 import com.simbiri.domain.repository.RefreshSessionRepository
 import com.simbiri.domain.repository.TherapyAssetRepository
 import com.simbiri.domain.repository.TherapyContentRepository
+import com.simbiri.domain.repository.TherapyProgressRepository
+import com.simbiri.domain.repository.UserPreferencesRepository
 import com.simbiri.domain.repository.UserRegistrationRepository
 import com.simbiri.domain.repository.UserRepository
 import com.simbiri.domain.security.AccessTokenIssuer
@@ -64,6 +67,7 @@ fun accessTokenFor(
 private val stubInfrastructureModule = module {
     single { unusedStub<UserRepository>() }
     single { unusedStub<CommunityRepository>() }
+    single { unusedStub<AccountRepository>() }
     single { unusedStub<UserRegistrationRepository>() }
     single { unusedStub<AuthenticationCredentialRepository>() }
     single { unusedStub<AuthenticationCredentialMutationRepository>() }
@@ -73,6 +77,8 @@ private val stubInfrastructureModule = module {
     single { unusedStub<RefreshSessionCleanupRepository>() }
     single { unusedStub<TherapyContentRepository>() }
     single { unusedStub<TherapyAssetRepository>() }
+    single { unusedStub<TherapyProgressRepository>() }
+    single { unusedStub<UserPreferencesRepository>() }
     single { unusedStub<TherapyAssetObjectStorage>() }
     single { unusedStub<TherapyAssetUploadGateway>() }
     single { unusedStub<PasswordHasher>() }

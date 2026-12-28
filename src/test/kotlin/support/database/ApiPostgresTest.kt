@@ -2,14 +2,25 @@ package com.simbiri.support.database
 
 import com.simbiri.data.database.DatabaseMigrator
 import com.simbiri.data.database.entity.user.UserTable
+import com.simbiri.data.repository.AccountRepoImpl
+import com.simbiri.data.repository.AuthenticationCredentialRepoImpl
 import com.simbiri.data.repository.CommunityRepoImpl
 import com.simbiri.data.repository.TherapyAssetRepoImpl
 import com.simbiri.data.repository.TherapyContentRepoImpl
+import com.simbiri.data.repository.TherapyProgressRepoImpl
+import com.simbiri.data.repository.UserPreferencesRepoImpl
 import com.simbiri.data.repository.UserRepoImpl
 import com.simbiri.domain.model.user.UserType
+import com.simbiri.data.security.Argon2PasswordHasher
+import com.simbiri.domain.repository.AccountRepository
+import com.simbiri.domain.repository.AuthenticationCredentialMutationRepository
+import com.simbiri.domain.repository.AuthenticationCredentialRepository
 import com.simbiri.domain.repository.CommunityRepository
+import com.simbiri.domain.security.PasswordHasher
 import com.simbiri.domain.repository.TherapyAssetRepository
 import com.simbiri.domain.repository.TherapyContentRepository
+import com.simbiri.domain.repository.TherapyProgressRepository
+import com.simbiri.domain.repository.UserPreferencesRepository
 import com.simbiri.domain.repository.UserRepository
 import com.simbiri.support.routing.accessTokenFor
 import com.simbiri.support.routing.configureApiForTest
@@ -58,8 +69,15 @@ abstract class ApiPostgresTest {
                 module {
                     single<UserRepository> { UserRepoImpl(database) }
                     single<CommunityRepository> { CommunityRepoImpl(database) }
+                    single<AccountRepository> { AccountRepoImpl(database, clock = get()) }
+                    single { AuthenticationCredentialRepoImpl(database, clock = get()) }
+                    single<AuthenticationCredentialRepository> { get<AuthenticationCredentialRepoImpl>() }
+                    single<AuthenticationCredentialMutationRepository> { get<AuthenticationCredentialRepoImpl>() }
+                    single<PasswordHasher> { Argon2PasswordHasher() }
                     single<TherapyContentRepository> { TherapyContentRepoImpl(database) }
                     single<TherapyAssetRepository> { TherapyAssetRepoImpl(database) }
+                    single<TherapyProgressRepository> { TherapyProgressRepoImpl(database, clock = get()) }
+                    single<UserPreferencesRepository> { UserPreferencesRepoImpl(database) }
                 }
             )
         }

@@ -1,6 +1,10 @@
 package com.simbiri.presentation.config
 
+import com.simbiri.application.account.*
 import com.simbiri.application.community.joinrequest.*
+import com.simbiri.application.preferences.*
+import com.simbiri.application.progress.*
+import com.simbiri.application.recommendation.GetRecommendationsUseCase
 import com.simbiri.application.therapy.session.CreateNextTherapyVersionUseCase
 import com.simbiri.application.user.AssignUserTypeUseCase
 import com.simbiri.application.auth.AuthenticateUserUseCase
@@ -76,6 +80,27 @@ fun Application.configureRouting() {
     val getCommunityJoinRequestsUseCase: GetCommunityJoinRequestsUseCase by inject()
     val approveCommunityJoinRequestUseCase: ApproveCommunityJoinRequestUseCase by inject()
     val removeCommunityJoinRequestUseCase: RemoveCommunityJoinRequestUseCase by inject()
+
+    // Therapy progress
+    val syncTherapyRunUseCase: SyncTherapyRunUseCase by inject()
+    val getTherapyRunsUseCase: GetTherapyRunsUseCase by inject()
+    val getTherapyRunUseCase: GetTherapyRunUseCase by inject()
+    val deleteTherapyRunUseCase: DeleteTherapyRunUseCase by inject()
+    val getJourneySummaryUseCase: GetJourneySummaryUseCase by inject()
+    val recordWellbeingCheckUseCase: RecordWellbeingCheckUseCase by inject()
+    val getWellbeingChecksUseCase: GetWellbeingChecksUseCase by inject()
+
+    // Account export and deletion
+    val exportAccountUseCase: ExportAccountUseCase by inject()
+    val getAccountDeletionPlanUseCase: GetAccountDeletionPlanUseCase by inject()
+    val deleteAccountUseCase: DeleteAccountUseCase by inject()
+
+    // Preferences and recommendations
+    val getConsentsUseCase: GetConsentsUseCase by inject()
+    val decideConsentUseCase: DecideConsentUseCase by inject()
+    val getAvoidedContentUseCase: GetAvoidedContentUseCase by inject()
+    val updateAvoidedContentUseCase: UpdateAvoidedContentUseCase by inject()
+    val getRecommendationsUseCase: GetRecommendationsUseCase by inject()
 
     // User administration
     val assignUserTypeUseCase: AssignUserTypeUseCase by inject()
@@ -176,6 +201,33 @@ fun Application.configureRouting() {
                 getCommunityJoinRequestsUseCase = getCommunityJoinRequestsUseCase,
                 approveCommunityJoinRequestUseCase = approveCommunityJoinRequestUseCase,
                 removeCommunityJoinRequestUseCase = removeCommunityJoinRequestUseCase,
+            )
+
+            therapyProgressRoutes(
+                syncTherapyRunUseCase = syncTherapyRunUseCase,
+                getTherapyRunsUseCase = getTherapyRunsUseCase,
+                getTherapyRunUseCase = getTherapyRunUseCase,
+                deleteTherapyRunUseCase = deleteTherapyRunUseCase,
+                getJourneySummaryUseCase = getJourneySummaryUseCase,
+                recordWellbeingCheckUseCase = recordWellbeingCheckUseCase,
+                getWellbeingChecksUseCase = getWellbeingChecksUseCase,
+            )
+
+            accountRoutes(
+                exportAccountUseCase = exportAccountUseCase,
+                getAccountDeletionPlanUseCase = getAccountDeletionPlanUseCase,
+                deleteAccountUseCase = deleteAccountUseCase,
+            )
+
+            userPreferencesRoutes(
+                getConsentsUseCase = getConsentsUseCase,
+                decideConsentUseCase = decideConsentUseCase,
+                getAvoidedContentUseCase = getAvoidedContentUseCase,
+                updateAvoidedContentUseCase = updateAvoidedContentUseCase,
+            )
+
+            recommendationRoutes(
+                getRecommendationsUseCase = getRecommendationsUseCase,
             )
 
             managedUserRoutes(

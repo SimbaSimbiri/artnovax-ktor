@@ -6,6 +6,11 @@ import com.simbiri.data.database.entity.community.CommunityJoinRequestTable
 import com.simbiri.data.database.entity.community.CommunityMemberTable
 import com.simbiri.data.database.entity.community.CommunitySocialLinkTable
 import com.simbiri.data.database.entity.community.CommunityTable
+import com.simbiri.data.database.entity.preferences.UserAvoidedContentTable
+import com.simbiri.data.database.entity.preferences.UserConsentTable
+import com.simbiri.data.database.entity.progress.TherapyModuleProgressTable
+import com.simbiri.data.database.entity.progress.TherapySessionRunTable
+import com.simbiri.data.database.entity.progress.WellbeingCheckTable
 import com.simbiri.data.database.entity.social.SocialLinkTable
 import com.simbiri.data.database.entity.social.SocialPlatformTable
 import com.simbiri.data.database.entity.therapy.TherapyAssetTable
@@ -71,6 +76,11 @@ class DatabaseMigrationIntegrationTest {
             SchemaUtils.statementsRequiredToActualizeScheme(
                 *tablesBeforeMigrations,
                 CommunityJoinRequestTable,
+                TherapySessionRunTable,
+                TherapyModuleProgressTable,
+                WellbeingCheckTable,
+                UserConsentTable,
+                UserAvoidedContentTable,
                 withLogs = false,
             )
         }

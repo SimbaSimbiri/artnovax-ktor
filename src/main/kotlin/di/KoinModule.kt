@@ -4,9 +4,13 @@ package com.simbiri.di
 import com.simbiri.data.database.DatabaseFactory
 import com.simbiri.data.repository.AccessTokenSessionCommandRepoImpl
 import com.simbiri.data.repository.AccessTokenSessionRepoImpl
+import com.simbiri.data.repository.AccountRepoImpl
 import com.simbiri.data.repository.CommunityRepoImpl
+import com.simbiri.domain.repository.AccountRepository
 import com.simbiri.data.repository.TherapyContentRepoImpl
+import com.simbiri.data.repository.UserPreferencesRepoImpl
 import com.simbiri.data.repository.UserRepoImpl
+import com.simbiri.domain.repository.UserPreferencesRepository
 import com.simbiri.domain.repository.UserRepository
 import com.simbiri.domain.repository.CommunityRepository
 import com.simbiri.domain.repository.TherapyContentRepository
@@ -37,6 +41,8 @@ import com.simbiri.domain.storage.TherapyAssetUploadGateway
 import software.amazon.awssdk.regions.Region
 import software.amazon.awssdk.services.s3.presigner.S3Presigner
 import com.simbiri.data.repository.TherapyAssetRepoImpl
+import com.simbiri.data.repository.TherapyProgressRepoImpl
+import com.simbiri.domain.repository.TherapyProgressRepository
 import com.simbiri.data.storage.S3TherapyAssetObjectStorage
 import com.simbiri.domain.repository.TherapyAssetRepository
 import com.simbiri.domain.storage.TherapyAssetObjectStorage
@@ -80,12 +86,17 @@ val dataModule = module {
     single<RefreshSessionRepository> { get<RefreshSessionRepoImpl>() }
     single<RefreshSessionCleanupRepository> { get<RefreshSessionRepoImpl>() }
 
+    // account export and deletion
+    singleOf(::AccountRepoImpl).bind<AccountRepository>()
+
     // community repo
     singleOf(::CommunityRepoImpl).bind<CommunityRepository>()
 
     // therapy repo
     singleOf(::TherapyContentRepoImpl).bind<TherapyContentRepository>()
     singleOf(::TherapyAssetRepoImpl).bind<TherapyAssetRepository>()
+    singleOf(::TherapyProgressRepoImpl).bind<TherapyProgressRepository>()
+    singleOf(::UserPreferencesRepoImpl).bind<UserPreferencesRepository>()
     // s3 asset uploads for modules
     single {
         val regionName = System.getenv("AWS_REGION") ?: "us-east-1"
