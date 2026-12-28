@@ -25,6 +25,19 @@ class AuthenticationRoutesPath {
     )
 
     /**
+     * Emails a code for setting a new password.
+     */
+    @Resource("password-reset")
+    data class PasswordReset(
+        val parent: AuthenticationRoutesPath = AuthenticationRoutesPath(),
+    ) {
+        @Resource("confirm")
+        data class Confirm(
+            val parent: PasswordReset = PasswordReset(),
+        )
+    }
+
+    /**
      * Rotates an opaque refresh token.
      */
     @Resource("refresh")

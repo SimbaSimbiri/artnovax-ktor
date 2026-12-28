@@ -30,8 +30,8 @@ data class AccountExport(
 )
 
 /**
- * Collects everything stored about the user, except passwords and login
- * tokens, which are secrets rather than information about them.
+ * Collects everything stored about the user, except passwords, reset codes,
+ * and login tokens, which are secrets rather than information about them.
  *
  * Extend this and AccountRepository.deleteAccount whenever a feature starts
  * storing new personal data.

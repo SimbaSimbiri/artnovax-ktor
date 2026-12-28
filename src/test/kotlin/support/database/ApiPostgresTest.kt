@@ -16,7 +16,13 @@ import com.simbiri.domain.repository.AccountRepository
 import com.simbiri.domain.repository.AuthenticationCredentialMutationRepository
 import com.simbiri.domain.repository.AuthenticationCredentialRepository
 import com.simbiri.domain.repository.CommunityRepository
+import com.simbiri.data.repository.PasswordResetRepoImpl
+import com.simbiri.domain.email.EmailMessage
+import com.simbiri.domain.email.EmailSender
+import com.simbiri.domain.repository.PasswordResetRepository
 import com.simbiri.domain.security.PasswordHasher
+import com.simbiri.domain.util.ResultType
+import kotlinx.coroutines.channels.Channel
 import com.simbiri.domain.repository.TherapyAssetRepository
 import com.simbiri.domain.repository.TherapyContentRepository
 import com.simbiri.domain.repository.TherapyProgressRepository
@@ -54,6 +60,12 @@ import kotlin.test.assertEquals
  */
 abstract class ApiPostgresTest {
 
+    protected val sentEmails = Channel<EmailMessage>(Channel.UNLIMITED)
+    protected val emailSender = EmailSender { message ->
+        sentEmails.send(message)
+        ResultType.Success(Unit)
+    }
+
     @Before
     fun clearDatabase() {
         transaction(database) {
@@ -74,6 +86,8 @@ abstract class ApiPostgresTest {
                     single<AuthenticationCredentialRepository> { get<AuthenticationCredentialRepoImpl>() }
                     single<AuthenticationCredentialMutationRepository> { get<AuthenticationCredentialRepoImpl>() }
                     single<PasswordHasher> { Argon2PasswordHasher() }
+                    single<PasswordResetRepository> { PasswordResetRepoImpl(database) }
+                    single<EmailSender> { emailSender }
                     single<TherapyContentRepository> { TherapyContentRepoImpl(database) }
                     single<TherapyAssetRepository> { TherapyAssetRepoImpl(database) }
                     single<TherapyProgressRepository> { TherapyProgressRepoImpl(database, clock = get()) }

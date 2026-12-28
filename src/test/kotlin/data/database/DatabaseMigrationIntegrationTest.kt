@@ -1,6 +1,7 @@
 package com.simbiri.data.database
 
 import com.simbiri.data.database.entity.auth.AuthenticationCredentialTable
+import com.simbiri.data.database.entity.auth.PasswordResetCodeTable
 import com.simbiri.data.database.entity.auth.RefreshSessionTable
 import com.simbiri.data.database.entity.community.CommunityJoinRequestTable
 import com.simbiri.data.database.entity.community.CommunityMemberTable
@@ -81,6 +82,7 @@ class DatabaseMigrationIntegrationTest {
                 WellbeingCheckTable,
                 UserConsentTable,
                 UserAvoidedContentTable,
+                PasswordResetCodeTable,
                 withLogs = false,
             )
         }

@@ -7,6 +7,8 @@ import com.simbiri.presentation.routes.dto.account.DeleteAccountRequestDto
 import com.simbiri.presentation.routes.dto.auth.AuthenticatedSessionResponseDto
 import com.simbiri.presentation.routes.dto.auth.ChangePasswordRequestDto
 import com.simbiri.presentation.routes.dto.auth.LoginRequestDto
+import com.simbiri.presentation.routes.dto.auth.PasswordResetConfirmationDto
+import com.simbiri.presentation.routes.dto.auth.PasswordResetRequestDto
 import com.simbiri.presentation.routes.dto.auth.RefreshTokenRequestDto
 import com.simbiri.presentation.routes.dto.auth.RegisterUserRequestDto
 import com.simbiri.presentation.routes.dto.auth.RegisterUserResponseDto
@@ -98,6 +100,20 @@ val API_ENDPOINTS: List<Endpoint> = listOf(
         "Sign out this device",
         access = Access.PUBLIC,
         request = describe<RefreshTokenRequestDto>(),
+        success = HttpStatusCode.NoContent,
+    ),
+    Endpoint(
+        "Authentication", Post, "/auth/password-reset",
+        "Email me a code for setting a new password; the answer is the same for unknown addresses",
+        access = Access.PUBLIC,
+        request = describe<PasswordResetRequestDto>(),
+        success = HttpStatusCode.Accepted,
+    ),
+    Endpoint(
+        "Authentication", Post, "/auth/password-reset/confirm",
+        "Set a new password with the emailed code and sign out everywhere",
+        access = Access.PUBLIC,
+        request = describe<PasswordResetConfirmationDto>(),
         success = HttpStatusCode.NoContent,
     ),
 
