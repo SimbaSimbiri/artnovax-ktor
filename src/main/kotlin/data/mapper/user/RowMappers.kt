@@ -23,5 +23,6 @@ fun ResultRow.toUserEntity(): UserEntity =
         showSocialLinks = this[UserTable.showSocialLinks],
         isActive = this[UserTable.isActive],
         createdAt = this[UserTable.createdAt],
-        updatedAt = this[UserTable.updatedAt]
+        updatedAt = this[UserTable.updatedAt],
+        emailVerifiedAt = this[UserTable.emailVerifiedAt],
     )

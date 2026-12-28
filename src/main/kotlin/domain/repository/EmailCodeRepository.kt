@@ -1,17 +1,22 @@
 package com.simbiri.domain.repository
 
+import com.simbiri.domain.model.auth.EmailCodePurpose
 import com.simbiri.domain.model.common.Timestamp
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.util.DataError
 import com.simbiri.domain.util.ResultType
 
-interface PasswordResetRepository {
+/**
+ * Stores emailed codes separately for each purpose.
+ */
+interface EmailCodeRepository {
 
     /**
      * Stores a new code in place of any earlier one. Returns false, and
      * changes nothing, when the user requested codes too often.
      */
     suspend fun saveCode(
+        purpose: EmailCodePurpose,
         userId: UserId,
         codeHash: String,
         requestedAt: Timestamp,
@@ -24,6 +29,7 @@ interface PasswordResetRepository {
      * cannot exceed the limit.
      */
     suspend fun startAttempt(
+        purpose: EmailCodePurpose,
         userId: UserId,
         attemptedAt: Timestamp,
     ): ResultType<String?, DataError>
@@ -32,6 +38,7 @@ interface PasswordResetRepository {
      * Uses up the code. Returns false when it was already used or replaced.
      */
     suspend fun consumeCode(
+        purpose: EmailCodePurpose,
         userId: UserId,
         codeHash: String,
         usedAt: Timestamp,

@@ -6,6 +6,7 @@ import com.simbiri.presentation.routes.dto.account.AccountExportDto
 import com.simbiri.presentation.routes.dto.account.DeleteAccountRequestDto
 import com.simbiri.presentation.routes.dto.auth.AuthenticatedSessionResponseDto
 import com.simbiri.presentation.routes.dto.auth.ChangePasswordRequestDto
+import com.simbiri.presentation.routes.dto.auth.EmailVerificationDto
 import com.simbiri.presentation.routes.dto.auth.LoginRequestDto
 import com.simbiri.presentation.routes.dto.auth.PasswordResetConfirmationDto
 import com.simbiri.presentation.routes.dto.auth.PasswordResetRequestDto
@@ -133,6 +134,17 @@ val API_ENDPOINTS: List<Endpoint> = listOf(
         "My account", Put, "/me/password",
         "Change my password and sign out everywhere",
         request = describe<ChangePasswordRequestDto>(),
+        success = HttpStatusCode.NoContent,
+    ),
+    Endpoint(
+        "My account", Post, "/me/email-verification",
+        "Email me a code to confirm my address; one is also sent at registration",
+        success = HttpStatusCode.Accepted,
+    ),
+    Endpoint(
+        "My account", Post, "/me/email-verification/confirm",
+        "Confirm my address with the emailed code",
+        request = describe<EmailVerificationDto>(),
         success = HttpStatusCode.NoContent,
     ),
     Endpoint(
@@ -280,7 +292,7 @@ val API_ENDPOINTS: List<Endpoint> = listOf(
     ),
     Endpoint(
         "Communities", Post, "/communities",
-        "Create a community; joinPermission is 0 for open or 1 for approval",
+        "Create a community (needs a confirmed email); joinPermission is 0 for open or 1 for approval",
         request = describe<CommunityUpsertDto>(),
         success = HttpStatusCode.Created,
     ),
@@ -309,7 +321,7 @@ val API_ENDPOINTS: List<Endpoint> = listOf(
     ),
     Endpoint(
         "Communities", Post, "/communities/{communityId}/members",
-        "Join an open community, or add someone",
+        "Join an open community (needs a confirmed email), or add someone",
         request = describe<CommunityMemberUpsertDto>(),
         success = HttpStatusCode.Created,
     ),
@@ -336,7 +348,7 @@ val API_ENDPOINTS: List<Endpoint> = listOf(
     ),
     Endpoint(
         "Communities", Post, "/communities/{communityId}/join-requests",
-        "Ask to join",
+        "Ask to join (needs a confirmed email)",
         success = HttpStatusCode.Created,
     ),
     Endpoint(

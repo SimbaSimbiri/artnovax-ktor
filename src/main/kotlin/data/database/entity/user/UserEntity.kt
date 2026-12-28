@@ -23,4 +23,5 @@ data class UserEntity(
     val isActive: Boolean,
     val createdAt: Instant,
     val updatedAt: Instant,
+    val emailVerifiedAt: Instant?,
 )

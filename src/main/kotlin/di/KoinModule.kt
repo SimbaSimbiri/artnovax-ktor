@@ -10,9 +10,9 @@ import com.simbiri.data.email.ResendEmailSender
 import com.simbiri.data.email.ResendSettings
 import com.simbiri.data.email.UnconfiguredEmailSender
 import com.simbiri.data.repository.AccountRepoImpl
-import com.simbiri.data.repository.PasswordResetRepoImpl
+import com.simbiri.data.repository.EmailCodeRepoImpl
 import com.simbiri.domain.email.EmailSender
-import com.simbiri.domain.repository.PasswordResetRepository
+import com.simbiri.domain.repository.EmailCodeRepository
 import com.simbiri.data.repository.CommunityRepoImpl
 import com.simbiri.domain.repository.AccountRepository
 import com.simbiri.data.repository.TherapyContentRepoImpl
@@ -99,8 +99,8 @@ val dataModule = module {
     // account export and deletion
     singleOf(::AccountRepoImpl).bind<AccountRepository>()
 
-    // password reset codes and email
-    singleOf(::PasswordResetRepoImpl).bind<PasswordResetRepository>()
+    // emailed codes
+    singleOf(::EmailCodeRepoImpl).bind<EmailCodeRepository>()
     single<EmailSender> {
         ResendSettings.fromEnvironment()?.let { settings -> ResendEmailSender(settings) }
             ?: UnconfiguredEmailSender

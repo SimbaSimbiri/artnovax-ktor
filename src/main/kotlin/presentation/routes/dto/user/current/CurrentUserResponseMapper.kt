@@ -24,6 +24,7 @@ fun User.toCurrentUserResponseDto(): CurrentUserResponseDto {
         id = persistedUserId.value.toString(),
         accountName = accountName,
         emailAddress = emailAddress,
+        emailVerified = isEmailVerified,
         firstName = firstName,
         lastName = lastName,
         birthDate = birthDate.toString(),

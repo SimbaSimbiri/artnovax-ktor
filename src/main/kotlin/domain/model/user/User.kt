@@ -31,7 +31,13 @@ data class User(
     */
     val createdAt: Timestamp? = null,
     val updatedAt: Timestamp? = null,
+
+    /** When the user proved they can read the address, or null. */
+    val emailVerifiedAt: Timestamp? = null,
 ) {
+    val isEmailVerified: Boolean
+        get() = emailVerifiedAt != null
+
     /**
      * Delegates capability to UserType, the ssot for user role permissions
      */

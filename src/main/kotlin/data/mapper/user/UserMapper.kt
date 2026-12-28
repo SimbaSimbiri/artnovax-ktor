@@ -32,6 +32,7 @@ fun UserEntity.toDomain(
         socialLinks = socialLinks,
         createdAt = createdAt,
         updatedAt = updatedAt,
+        emailVerifiedAt = emailVerifiedAt,
     )
 
 fun User.toEntity(
@@ -56,4 +57,5 @@ fun User.toEntity(
         isActive = isActive,
         createdAt = createdAt ?: now,
         updatedAt = now,
+        emailVerifiedAt = emailVerifiedAt,
     )

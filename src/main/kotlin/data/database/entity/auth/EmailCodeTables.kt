@@ -5,7 +5,12 @@ import org.jetbrains.exposed.sql.ReferenceOption
 import org.jetbrains.exposed.sql.Table
 import org.jetbrains.exposed.sql.javatime.timestamp
 
-object PasswordResetCodeTable : Table("password_reset_codes") {
+/**
+ * At most one emailed code per user, with limits on attempts and requests.
+ */
+abstract class EmailCodeTable(
+    name: String,
+) : Table(name) {
     val userId = uuid("user_id").references(UserTable.id, onDelete = ReferenceOption.CASCADE)
     val codeHash = varchar("code_hash", 512)
     val expiresAt = timestamp("expires_at")
@@ -16,3 +21,7 @@ object PasswordResetCodeTable : Table("password_reset_codes") {
 
     override val primaryKey = PrimaryKey(userId)
 }
+
+object PasswordResetCodeTable : EmailCodeTable("password_reset_codes")
+
+object EmailVerificationCodeTable : EmailCodeTable("email_verification_codes")

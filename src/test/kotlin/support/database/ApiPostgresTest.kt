@@ -9,6 +9,7 @@ import com.simbiri.data.repository.TherapyAssetRepoImpl
 import com.simbiri.data.repository.TherapyContentRepoImpl
 import com.simbiri.data.repository.TherapyProgressRepoImpl
 import com.simbiri.data.repository.UserPreferencesRepoImpl
+import com.simbiri.data.repository.UserRegistrationRepoImpl
 import com.simbiri.data.repository.UserRepoImpl
 import com.simbiri.domain.model.user.UserType
 import com.simbiri.data.security.Argon2PasswordHasher
@@ -16,10 +17,10 @@ import com.simbiri.domain.repository.AccountRepository
 import com.simbiri.domain.repository.AuthenticationCredentialMutationRepository
 import com.simbiri.domain.repository.AuthenticationCredentialRepository
 import com.simbiri.domain.repository.CommunityRepository
-import com.simbiri.data.repository.PasswordResetRepoImpl
+import com.simbiri.data.repository.EmailCodeRepoImpl
 import com.simbiri.domain.email.EmailMessage
 import com.simbiri.domain.email.EmailSender
-import com.simbiri.domain.repository.PasswordResetRepository
+import com.simbiri.domain.repository.EmailCodeRepository
 import com.simbiri.domain.security.PasswordHasher
 import com.simbiri.domain.util.ResultType
 import kotlinx.coroutines.channels.Channel
@@ -27,6 +28,7 @@ import com.simbiri.domain.repository.TherapyAssetRepository
 import com.simbiri.domain.repository.TherapyContentRepository
 import com.simbiri.domain.repository.TherapyProgressRepository
 import com.simbiri.domain.repository.UserPreferencesRepository
+import com.simbiri.domain.repository.UserRegistrationRepository
 import com.simbiri.domain.repository.UserRepository
 import com.simbiri.support.routing.accessTokenFor
 import com.simbiri.support.routing.configureApiForTest
@@ -86,7 +88,8 @@ abstract class ApiPostgresTest {
                     single<AuthenticationCredentialRepository> { get<AuthenticationCredentialRepoImpl>() }
                     single<AuthenticationCredentialMutationRepository> { get<AuthenticationCredentialRepoImpl>() }
                     single<PasswordHasher> { Argon2PasswordHasher() }
-                    single<PasswordResetRepository> { PasswordResetRepoImpl(database) }
+                    single<UserRegistrationRepository> { UserRegistrationRepoImpl(database, clock = get()) }
+                    single<EmailCodeRepository> { EmailCodeRepoImpl(database) }
                     single<EmailSender> { emailSender }
                     single<TherapyContentRepository> { TherapyContentRepoImpl(database) }
                     single<TherapyAssetRepository> { TherapyAssetRepoImpl(database) }
@@ -125,6 +128,7 @@ abstract class ApiPostgresTest {
 
     protected fun insertUser(
         type: UserType = UserType.REGULAR,
+        isEmailVerified: Boolean = true,
     ): UUID {
         val id = UUID.randomUUID()
 
@@ -139,6 +143,7 @@ abstract class ApiPostgresTest {
                 row[userType] = type.code
                 row[createdAt] = Instant.parse("2026-08-06T19:30:00Z")
                 row[updatedAt] = Instant.parse("2026-08-06T19:30:00Z")
+                row[emailVerifiedAt] = Instant.parse("2026-08-06T19:35:00Z").takeIf { isEmailVerified }
             }
         }
 

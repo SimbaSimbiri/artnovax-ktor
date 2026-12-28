@@ -1,6 +1,7 @@
 package com.simbiri.presentation.routes
 
 import com.simbiri.application.auth.RegisterUserUseCase
+import com.simbiri.application.auth.SendEmailVerificationUseCase
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.user.User
 import com.simbiri.domain.util.DataError
@@ -9,7 +10,10 @@ import com.simbiri.presentation.routes.dto.auth.RegisterUserRequestDto
 import com.simbiri.presentation.routes.dto.auth.RegisterUserResponseDto
 import com.simbiri.presentation.routes.dto.auth.toRegistrationUser
 import com.simbiri.presentation.routes.path.AuthenticationRoutesPath
+import com.simbiri.presentation.utils.launchInBackground
 import com.simbiri.presentation.utils.respondWithDataError
+import io.ktor.server.application.log
+import io.ktor.server.routing.application
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.request.receive
@@ -28,6 +32,7 @@ internal typealias RegisterUserHandler = suspend (
  */
 fun Route.registrationRoutes(
     registerUserUseCase: RegisterUserUseCase,
+    sendEmailVerificationUseCase: SendEmailVerificationUseCase,
 ) {
     registrationRoutes(
         registerUser = {
@@ -39,7 +44,20 @@ fun Route.registrationRoutes(
                 user = user,
                 password = password,
             )
-        })
+        },
+        onRegistered = { userId ->
+            // The user can request another code if this one does not arrive.
+            launchInBackground("Verification email") {
+                val result = sendEmailVerificationUseCase(userId)
+
+                if (result is ResultType.Failure) {
+                    application.log.error(
+                        "Verification email was not sent. userId=${userId.value}, ${result.error}"
+                    )
+                }
+            }
+        },
+    )
 }
 
 /**
@@ -47,6 +65,7 @@ fun Route.registrationRoutes(
  */
 internal fun Route.registrationRoutes(
     registerUser: RegisterUserHandler,
+    onRegistered: (UserId) -> Unit = {},
 ) {
 
     // POST /auth/register
@@ -72,6 +91,8 @@ internal fun Route.registrationRoutes(
                 workingPassword,
             )) {
                 is ResultType.Success -> {
+                    onRegistered(result.data)
+
                     call.respond(
                         status = HttpStatusCode.Created,
 

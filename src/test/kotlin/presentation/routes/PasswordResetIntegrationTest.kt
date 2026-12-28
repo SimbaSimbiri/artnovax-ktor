@@ -1,10 +1,11 @@
 package com.simbiri.presentation.routes
 
+import com.simbiri.application.auth.EmailCodes
 import com.simbiri.application.auth.RequestPasswordResetUseCase
 import com.simbiri.data.database.entity.auth.PasswordResetCodeTable
 import com.simbiri.data.database.entity.user.UserTable
 import com.simbiri.data.repository.AuthenticationCredentialRepoImpl
-import com.simbiri.data.repository.PasswordResetRepoImpl
+import com.simbiri.data.repository.EmailCodeRepoImpl
 import com.simbiri.data.repository.UserRepoImpl
 import com.simbiri.data.security.Argon2PasswordHasher
 import com.simbiri.domain.email.EmailMessage
@@ -50,7 +51,7 @@ class PasswordResetIntegrationTest : ApiPostgresTest() {
 
     @Before
     fun insertAccount() {
-        user = insertUser()
+        user = insertUser(isEmailVerified = false)
         runBlocking {
             credentials.createCredential(
                 AuthenticationCredential(
@@ -75,6 +76,7 @@ class PasswordResetIntegrationTest : ApiPostgresTest() {
 
         assertTrue(passwordIs(NEW_PASSWORD))
         assertEquals(2, credential().sessionVersion)
+        assertContains(expect(HttpStatusCode.OK, HttpMethod.Get, "/me", user), "\"emailVerified\": true")
         assertContains(nextEmail().subject, "changed")
         confirm(HttpStatusCode.BadRequest, code, "another long password")
         assertTrue(passwordIs(NEW_PASSWORD))
@@ -169,7 +171,9 @@ class PasswordResetIntegrationTest : ApiPostgresTest() {
     }
 
     private fun requestUseCase() = RequestPasswordResetUseCase(
-        UserRepoImpl(database), credentials, PasswordResetRepoImpl(database), hasher, emailSender, Clock.systemUTC(),
+        UserRepoImpl(database), credentials,
+        EmailCodes(EmailCodeRepoImpl(database), hasher, Clock.systemUTC()),
+        emailSender,
     )
 
     private suspend fun ApplicationTestBuilder.requestCode(): String {

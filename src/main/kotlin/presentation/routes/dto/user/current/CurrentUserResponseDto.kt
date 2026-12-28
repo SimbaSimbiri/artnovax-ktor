@@ -12,6 +12,7 @@ data class CurrentUserResponseDto(
 
     val accountName: String,
     val emailAddress: String,
+    val emailVerified: Boolean,
 
     val firstName: String,
     val lastName: String,

@@ -1,6 +1,7 @@
 package com.simbiri.data.database
 
 import com.simbiri.data.database.entity.auth.AuthenticationCredentialTable
+import com.simbiri.data.database.entity.auth.EmailVerificationCodeTable
 import com.simbiri.data.database.entity.auth.PasswordResetCodeTable
 import com.simbiri.data.database.entity.auth.RefreshSessionTable
 import com.simbiri.data.database.entity.community.CommunityJoinRequestTable
@@ -59,6 +60,7 @@ class DatabaseMigrationIntegrationTest {
             SchemaUtils.create(*tablesBeforeMigrations)
             // The table objects describe today's schema; undo later migrations.
             exec("ALTER TABLE users DROP COLUMN show_social_links")
+            exec("ALTER TABLE users DROP COLUMN email_verified_at")
             exec("ALTER TABLE communities DROP COLUMN show_social_links")
             seedSocialPlatforms()
             SocialPlatformTable.selectAll().count()
@@ -83,6 +85,7 @@ class DatabaseMigrationIntegrationTest {
                 UserConsentTable,
                 UserAvoidedContentTable,
                 PasswordResetCodeTable,
+                EmailVerificationCodeTable,
                 withLogs = false,
             )
         }
