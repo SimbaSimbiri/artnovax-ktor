@@ -51,6 +51,9 @@ class DatabaseMigrationIntegrationTest {
     fun `databases created before migrations are upgraded and keep their data`() {
         val platformCount = transaction(Database.connect(dataSource())) {
             SchemaUtils.create(*tablesBeforeMigrations)
+            // The table objects describe today's schema; undo later migrations.
+            exec("ALTER TABLE users DROP COLUMN show_social_links")
+            exec("ALTER TABLE communities DROP COLUMN show_social_links")
             seedSocialPlatforms()
             SocialPlatformTable.selectAll().count()
         }

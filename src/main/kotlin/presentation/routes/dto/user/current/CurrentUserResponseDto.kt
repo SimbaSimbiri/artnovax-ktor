@@ -28,6 +28,7 @@ data class CurrentUserResponseDto(
     val emailOptIn: Boolean,
     val isPrivate: Boolean,
     val isAnonymous: Boolean,
+    val showSocialLinks: Boolean,
     val isActive: Boolean,
 
     val socialLinks: List<SocialLinkResponseDto>,

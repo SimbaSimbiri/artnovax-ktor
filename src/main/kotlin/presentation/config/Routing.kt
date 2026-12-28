@@ -118,15 +118,18 @@ fun Application.configureRouting() {
         logoutAuthenticationRoutes(logoutCurrentDeviceUseCase =logoutCurrentDeviceUseCase,)
         registrationRoutes(registerUserUseCase = registerUserUseCase)
 
-        userRoutes(
-            getPublicUserByIdUseCase = getPublicUserByIdUseCase,
-            getPublicUsersUseCase = getPublicUsersUseCase,
-        )
+        // Signed-in viewers may see more, such as social links
+        authenticate(JWT_AUTH_PROVIDER, optional = true) {
+            userRoutes(
+                getPublicUserByIdUseCase = getPublicUserByIdUseCase,
+                getPublicUsersUseCase = getPublicUsersUseCase,
+            )
 
-        communityRoutes(
-            getCommunityByIdUseCase = getCommunityByIdUseCase,
-            getCommunitiesUseCase = getCommunitiesUseCase,
-        )
+            communityRoutes(
+                getCommunityByIdUseCase = getCommunityByIdUseCase,
+                getCommunitiesUseCase = getCommunitiesUseCase,
+            )
+        }
 
         communityMemberRoutes(
             getCommunityMembersUseCase = getCommunityMembersUseCase,

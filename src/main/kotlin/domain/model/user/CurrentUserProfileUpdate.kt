@@ -25,4 +25,7 @@ data class CurrentUserProfileUpdate(
     val isAnonymous: Boolean,
 
     val socialLinks: List<SocialLink>,
+
+    /** Null keeps the current setting. */
+    val showSocialLinks: Boolean? = null,
 )

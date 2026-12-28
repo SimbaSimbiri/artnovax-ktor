@@ -22,6 +22,7 @@ data class User(
     val isAnonymous: Boolean,
     val isActive: Boolean,
     val socialLinks: List<SocialLink>,
+    val showSocialLinks: Boolean = true, // whether other signed-in users see them
     /*
     * These values are absent for users constructed from create or update
     * requests. The persistence layer assigns them when the user is stored.

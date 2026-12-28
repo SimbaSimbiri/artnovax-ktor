@@ -10,6 +10,7 @@ import com.simbiri.application.community.UpdateCommunityUseCase
 import com.simbiri.domain.util.ResultType
 import com.simbiri.domain.util.onFailure
 import com.simbiri.domain.util.onSuccess
+import com.simbiri.presentation.auth.authenticatedUserIdOrNull
 import com.simbiri.presentation.auth.authenticatedUserIdOrRespondUnauthorized
 import com.simbiri.presentation.routes.dto.community.CommunityUpsertDto
 import com.simbiri.presentation.routes.dto.community.toCommResponseDto
@@ -28,7 +29,8 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 
 /**
- * Public community reads.
+ * Public community reads. Mounted with optional authentication, because
+ * signed-in viewers may also see social links.
  */
 fun Route.communityRoutes(
     getCommunityByIdUseCase: GetCommunityByIdUseCase,
@@ -59,7 +61,9 @@ fun Route.communityRoutes(
             .onSuccess { communities ->
                 call.respond(
                     status = HttpStatusCode.OK,
-                    message = communities.toCommResponseDto(),
+                    message = communities.toCommResponseDto(
+                        viewerId = call.authenticatedUserIdOrNull(),
+                    ),
                 )
             }
             .onFailure { error ->
@@ -88,7 +92,9 @@ fun Route.communityRoutes(
             .onSuccess { community ->
                 call.respond(
                     status = HttpStatusCode.OK,
-                    message = community.toCommResponseDto(),
+                    message = community.toCommResponseDto(
+                        viewerId = call.authenticatedUserIdOrNull(),
+                    ),
                 )
             }
             .onFailure { error ->

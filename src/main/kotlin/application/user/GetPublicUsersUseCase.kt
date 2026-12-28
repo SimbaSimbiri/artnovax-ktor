@@ -25,14 +25,6 @@ class GetPublicUsersUseCase(
             )
         )
 
-        is ResultType.Failure -> if (result.error == DataError.NotFound) {
-            ResultType.Success(
-                emptyList()
-            )
-        } else {
-            ResultType.Failure(
-                result.error
-            )
-        }
+        is ResultType.Failure -> result
     }
 }

@@ -40,6 +40,8 @@ class UpdateCommunityUseCase(
             id = communityId,
             ownerId = request.ownerId ?: context.community.ownerId,
             approved = requestedApproval ?: context.community.approved,
+            socialLinks = request.socialLinks ?: context.community.socialLinks,
+            showSocialLinks = request.showSocialLinks ?: context.community.showSocialLinks,
         )
 
         CommunityPolicy.validateForUpsert(community)?.let { error ->

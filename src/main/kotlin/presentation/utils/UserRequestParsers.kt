@@ -45,7 +45,9 @@ fun parseUserIdOrFailure(
 /**
  * Converts the optional userType query parameter into a domain UserType.
  *
- * A null value is valid and means that no type filter was supplied.
+ * A null value is valid and means that no type filter was supplied. Only
+ * publicly identifiable types can be searched for, because filtering by any
+ * other type would reveal which accounts have elevated access.
  */
 fun parseUserTypeFilterOrFailure(
     operation: String,
@@ -75,13 +77,14 @@ fun parseUserTypeFilterOrFailure(
         )
 
     val userType = UserType.fromCodeOrNull(userTypeCode)
+        ?.takeIf { type -> type.isPubliclyIdentifiable }
         ?: return ResultType.Failure(
             DataError.ValidationError(
                 message = "User-type validation failed in $operation. " +
                         "Query parameter 'userType' contains an unsupported code. " +
                         "receivedValue='$rawUserType', " +
                         "parsedCode=$userTypeCode, " +
-                        "supportedCodes=${UserType.entries.map { it.code }}."
+                        "supportedCodes=${UserType.entries.filter { it.isPubliclyIdentifiable }.map { it.code }}."
             )
         )
 

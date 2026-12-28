@@ -399,11 +399,7 @@ class CommunityRepoImpl(
                 }
             }
 
-            if (communities.isEmpty()) {
-                ResultType.Failure(DataError.NotFound)
-            } else {
-                ResultType.Success(communities)
-            }
+            ResultType.Success(communities)
         } catch (e: Exception) {
             ResultType.Failure(
                 databaseError(
@@ -1294,6 +1290,7 @@ class CommunityRepoImpl(
             row[tagline] = entity.tagline
             row[privateEvents] = entity.privateEvents
             row[privatePosts] = entity.privatePosts
+            row[showSocialLinks] = entity.showSocialLinks
             row[category] = entity.category
             row[approved] = entity.approved
             row[createdAt] = entity.createdAt
@@ -1337,6 +1334,7 @@ class CommunityRepoImpl(
             row[tagline] = entity.tagline
             row[privateEvents] = entity.privateEvents
             row[privatePosts] = entity.privatePosts
+            row[showSocialLinks] = entity.showSocialLinks
             row[category] = entity.category
             row[approved] = entity.approved
             row[updatedAt] = entity.updatedAt

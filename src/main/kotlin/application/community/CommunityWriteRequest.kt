@@ -11,7 +11,7 @@ import com.simbiri.domain.model.social.SocialLink
  *
  * ownerId and approved are only requests: use cases decide the persisted
  * values after checking what the authenticated user may do. Null means the
- * client expressed no preference.
+ * client expressed no preference; updates then keep the current value.
  */
 data class CommunityWriteRequest(
     val ownerId: UserId?,
@@ -25,13 +25,16 @@ data class CommunityWriteRequest(
     val privateEvents: Boolean,
     val privatePosts: Boolean,
     val category: String?,
-    val socialLinks: List<SocialLink>,
+    val socialLinks: List<SocialLink>?,
+    val showSocialLinks: Boolean?,
 ) {
 
     fun toCommunity(
         id: CommunityId?,
         ownerId: UserId,
         approved: Boolean,
+        socialLinks: List<SocialLink> = this.socialLinks.orEmpty(),
+        showSocialLinks: Boolean = this.showSocialLinks ?: true,
     ): Community = Community(
         id = id,
         ownerId = ownerId,
@@ -47,5 +50,6 @@ data class CommunityWriteRequest(
         category = category,
         approved = approved,
         socialLinks = socialLinks,
+        showSocialLinks = showSocialLinks,
     )
 }

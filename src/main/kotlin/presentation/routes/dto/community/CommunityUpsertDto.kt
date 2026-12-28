@@ -23,5 +23,10 @@ data class CommunityUpsertDto(
      * Only honored for community administrators.
      */
     val approved: Boolean? = null,
-    val socialLinks: List<SocialLinkUpsertDto> = emptyList(),
+    /**
+     * On update, omitting either value keeps the current one, so editors who
+     * cannot see hidden links do not remove them.
+     */
+    val socialLinks: List<SocialLinkUpsertDto>? = null,
+    val showSocialLinks: Boolean? = null,
 )

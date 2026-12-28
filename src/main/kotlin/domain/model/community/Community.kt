@@ -20,6 +20,7 @@ data class Community(
     val category: String?,
     val approved: Boolean,
     val socialLinks: List<SocialLink>,
+    val showSocialLinks: Boolean = true, // whether other signed-in users see them
     /*
     * These values are persistence-managed lifecycle metadata.
     *

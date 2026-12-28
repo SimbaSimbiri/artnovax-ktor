@@ -20,7 +20,8 @@ import com.simbiri.domain.util.ResultType
 interface UserRepository {
 
     /**
-     * Retrieves all users, optionally filtered by user type.
+     * Retrieves all users, optionally filtered by user type. The list is
+     * empty when none match.
      */
     suspend fun getUsers(
         userType: UserType? = null,
