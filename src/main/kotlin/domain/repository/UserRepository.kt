@@ -62,6 +62,14 @@ interface UserRepository {
     ): ResultType<Unit, DataError>
 
     /**
+     * Changes only the user type, leaving concurrent profile edits intact.
+     */
+    suspend fun updateUserType(
+        userId: UserId,
+        type: UserType,
+    ): ResultType<Unit, DataError>
+
+    /**
      * Creates multiple users in one transactional operation.
      */
     suspend fun createUsers(

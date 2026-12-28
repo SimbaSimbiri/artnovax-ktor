@@ -1,6 +1,7 @@
 package com.simbiri.presentation.config
 
 import com.simbiri.application.community.joinrequest.*
+import com.simbiri.application.user.AssignUserTypeUseCase
 import com.simbiri.application.auth.AuthenticateUserUseCase
 import com.simbiri.application.auth.ChangeCurrentUserPasswordUseCase
 import com.simbiri.application.auth.LogoutAllDevicesUseCase
@@ -74,6 +75,9 @@ fun Application.configureRouting() {
     val getCommunityJoinRequestsUseCase: GetCommunityJoinRequestsUseCase by inject()
     val approveCommunityJoinRequestUseCase: ApproveCommunityJoinRequestUseCase by inject()
     val removeCommunityJoinRequestUseCase: RemoveCommunityJoinRequestUseCase by inject()
+
+    // User administration
+    val assignUserTypeUseCase: AssignUserTypeUseCase by inject()
 
     // Public therapy-content query use cases
     val getPublishedTherapySessionsUseCase: GetPublishedTherapySessionsUseCase by inject()
@@ -167,6 +171,10 @@ fun Application.configureRouting() {
                 getCommunityJoinRequestsUseCase = getCommunityJoinRequestsUseCase,
                 approveCommunityJoinRequestUseCase = approveCommunityJoinRequestUseCase,
                 removeCommunityJoinRequestUseCase = removeCommunityJoinRequestUseCase,
+            )
+
+            managedUserRoutes(
+                assignUserTypeUseCase = assignUserTypeUseCase,
             )
 
             managedTherapyRoutes(

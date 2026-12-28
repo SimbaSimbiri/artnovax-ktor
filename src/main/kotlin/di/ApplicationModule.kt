@@ -14,6 +14,7 @@ import com.simbiri.application.community.context.CommunityContextLoader
 import com.simbiri.application.community.joinrequest.*
 import com.simbiri.application.community.member.*
 import com.simbiri.application.therapy.context.TherapyContentContextLoader
+import com.simbiri.application.user.AssignUserTypeUseCase
 import com.simbiri.application.therapy.lifecycle.ArchiveTherapyContentUseCase
 import com.simbiri.application.therapy.lifecycle.PublishTherapyContentUseCase
 import com.simbiri.application.therapy.lifecycle.ReturnTherapyContentToDraftUseCase
@@ -69,6 +70,7 @@ val applicationModule = module {
     singleOf(::GetUsersUseCase)
     singleOf(::UpdateUserUseCase)
     singleOf(::DeleteUserUseCase)
+    singleOf(::AssignUserTypeUseCase)
     // Public and authenticated profile ops
     singleOf(::GetPublicUsersUseCase)
     singleOf(::GetPublicUserByIdUseCase)

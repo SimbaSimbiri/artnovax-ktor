@@ -43,7 +43,19 @@ enum class UserType(
     val canManageAnyCommunity: Boolean
         get() = this in COMMUNITY_ADMINISTRATOR_TYPES
 
+    /**
+     * Whether this user type may change the type of other users.
+     */
+    val canAssignUserTypes: Boolean
+        get() = this in USER_ADMINISTRATOR_TYPES
+
     companion object {
+        private val USER_ADMINISTRATOR_TYPES: Set<UserType> =
+            setOf(
+                ADMIN_EXEC,
+                DEV,
+            )
+
         private val COMMUNITY_ADMINISTRATOR_TYPES: Set<UserType> =
             setOf(
                 ADMIN_EXEC,

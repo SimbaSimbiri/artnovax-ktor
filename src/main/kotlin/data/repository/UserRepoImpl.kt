@@ -377,6 +377,33 @@ class UserRepoImpl(
         }
     }
 
+    override suspend fun updateUserType(
+        userId: UserId,
+        type: UserType,
+    ): ResultType<Unit, DataError> =
+        try {
+            val updatedCount = db.dbQuery {
+                UserTable.update({ UserTable.id eq userId.value }) { row ->
+                    row[userType] = type.code
+                    row[updatedAt] = Instant.now()
+                }
+            }
+
+            if (updatedCount == 0) {
+                ResultType.Failure(DataError.NotFound)
+            } else {
+                ResultType.Success(Unit)
+            }
+        } catch (e: Exception) {
+            ResultType.Failure(
+                databaseError(
+                    operation = "updateUserType",
+                    e = e,
+                    details = "userId=${userId.value}, type=$type"
+                )
+            )
+        }
+
     override suspend fun createUsers(
         users: List<User>,
     ): ResultType<Unit, DataError> {

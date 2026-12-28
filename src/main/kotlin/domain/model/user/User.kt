@@ -48,4 +48,7 @@ data class User(
 
     val canManageAnyCommunity: Boolean
         get() = type.canManageAnyCommunity
+
+    val canAssignUserTypes: Boolean
+        get() = type.canAssignUserTypes
 }

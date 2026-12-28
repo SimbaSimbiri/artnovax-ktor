@@ -419,6 +419,11 @@ private class UserRepositoryFake(
         )
     }
 
+    override suspend fun updateUserType(
+        userId: UserId,
+        type: UserType,
+    ): ResultType<Unit, DataError> = error("Not used by this test.")
+
     override suspend fun getUsers(
         userType: UserType?,
     ): ResultType<List<User>, DataError> = error(
