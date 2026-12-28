@@ -184,11 +184,7 @@ class UserRepoImpl(
                 }
             }
 
-            if (users.isEmpty()) {
-                ResultType.Failure(DataError.NotFound)
-            } else {
-                ResultType.Success(users)
-            }
+            ResultType.Success(users)
         } catch (e: Exception) {
             ResultType.Failure(
                 databaseError(

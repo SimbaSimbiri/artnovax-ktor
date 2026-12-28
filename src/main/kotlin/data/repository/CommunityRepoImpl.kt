@@ -399,11 +399,7 @@ class CommunityRepoImpl(
                 }
             }
 
-            if (communities.isEmpty()) {
-                ResultType.Failure(DataError.NotFound)
-            } else {
-                ResultType.Success(communities)
-            }
+            ResultType.Success(communities)
         } catch (e: Exception) {
             ResultType.Failure(
                 databaseError(

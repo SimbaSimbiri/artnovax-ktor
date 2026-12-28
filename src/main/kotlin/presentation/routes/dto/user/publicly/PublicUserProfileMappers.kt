@@ -40,7 +40,7 @@ fun User.toPublicProfileResponseDto(): PublicUserProfileResponseDto {
         backgroundImageUrl = backgroundUrl,
         tagline = tagline,
         about = about,
-        userType = type.name,
+        userType = type.takeIf { it.isPubliclyIdentifiable }?.name,
         isAnonymous = isAnonymous,
         socialLinks = publicSocialLinks,
     )

@@ -49,7 +49,22 @@ enum class UserType(
     val canAssignUserTypes: Boolean
         get() = this in USER_ADMINISTRATOR_TYPES
 
+    /**
+     * Whether anyone may see that a user has this type. Other types are
+     * reported as absent, so administrators and developers are not labelled
+     * as such.
+     */
+    val isPubliclyIdentifiable: Boolean
+        get() = this in PUBLICLY_IDENTIFIABLE_TYPES
+
     companion object {
+        private val PUBLICLY_IDENTIFIABLE_TYPES: Set<UserType> =
+            setOf(
+                PSYCHOLOGIST,
+                POST_MODERATOR,
+                EVENTS_MODERATOR,
+            )
+
         private val USER_ADMINISTRATOR_TYPES: Set<UserType> =
             setOf(
                 ADMIN_EXEC,

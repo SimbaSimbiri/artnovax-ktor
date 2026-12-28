@@ -21,7 +21,7 @@ fun Route.userRoutes(
     getPublicUsersUseCase: GetPublicUsersUseCase,
 ) {
 
-    // GET /users?userType={code}
+    // GET /users?userType={code}, limited to publicly identifiable types
     get<UserRoutesPath> { path ->
         val userType = when (val parsed = parseUserTypeFilterOrFailure(
             operation = "getUsers",

@@ -115,7 +115,7 @@ fun CommunityMember.toMembersResponseDto(): CommunityMemberResponseDto =
         communityId = communityId.value.toString(),
         joinedAt = joinedAt.toString(),
         leftAt = leftAt?.toString(),
-        userTypeAtJoin = userTypeAtJoin?.code,
+        userTypeAtJoin = userTypeAtJoin?.takeIf { it.isPubliclyIdentifiable }?.code,
         participantRole = commParticipantRole.name,
     )
 

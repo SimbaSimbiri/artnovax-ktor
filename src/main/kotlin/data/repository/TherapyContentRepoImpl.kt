@@ -58,11 +58,7 @@ class TherapyContentRepoImpl(
                 )
             }
 
-            if (sessions.isEmpty()) {
-                ResultType.Failure(DataError.NotFound)
-            } else {
-                ResultType.Success(sessions)
-            }
+            ResultType.Success(sessions)
         } catch (e: Exception) {
             ResultType.Failure(
                 databaseError(

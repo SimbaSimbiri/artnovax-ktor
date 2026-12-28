@@ -6,8 +6,8 @@ import kotlinx.serialization.Serializable
 /**
  * Information safe to expose through unauthenticated profile endpoints.
  *
- * Email, birthdate, privacy settings, account status, and persistence
- * timestamps are excluded.
+ * Email, birthdate, administrative user types, privacy settings, account status, and
+ * persistence timestamps are excluded.
  */
 @Serializable
 data class PublicUserProfileResponseDto(
@@ -22,7 +22,10 @@ data class PublicUserProfileResponseDto(
     val tagline: String?,
     val about: String?,
 
-    val userType: String,
+    /**
+     * PSYCHOLOGIST, POST_MODERATOR, or EVENTS_MODERATOR; null for all others.
+     */
+    val userType: String?,
     val isAnonymous: Boolean,
 
     val socialLinks:
