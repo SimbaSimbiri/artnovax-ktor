@@ -7,7 +7,6 @@ import com.simbiri.application.progress.GetTherapyRunsUseCase
 import com.simbiri.application.progress.GetWellbeingChecksUseCase
 import com.simbiri.application.progress.RecordWellbeingCheckUseCase
 import com.simbiri.application.progress.SyncTherapyRunUseCase
-import com.simbiri.domain.util.DataError
 import com.simbiri.domain.util.ResultType
 import com.simbiri.presentation.auth.authenticatedUserIdOrRespondUnauthorized
 import com.simbiri.presentation.routes.dto.progress.TherapyRunSyncDto
@@ -21,17 +20,16 @@ import com.simbiri.presentation.routes.dto.progress.toWellbeingCheckOrFailure
 import com.simbiri.presentation.routes.path.JourneyRoutesPath
 import com.simbiri.presentation.routes.path.TherapyRunsRoutesPath
 import com.simbiri.presentation.routes.path.WellbeingChecksRoutesPath
+import com.simbiri.presentation.utils.respondPrivately
 import com.simbiri.presentation.utils.respondWithDataError
-import io.ktor.http.HttpHeaders
+import com.simbiri.presentation.utils.then
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.request.receive
 import io.ktor.server.resources.delete
 import io.ktor.server.resources.get
 import io.ktor.server.resources.put
-import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
-import io.ktor.server.routing.RoutingContext
 
 /**
  * Private progress of the authenticated user. Must be mounted inside
@@ -108,29 +106,5 @@ fun Route.therapyProgressRoutes(
         val userId = authenticatedUserIdOrRespondUnauthorized() ?: return@get
 
         respondPrivately(getWellbeingChecksUseCase(userId)) { checks -> checks.map { it.toResponseDto() } }
-    }
-}
-
-private suspend fun <A, B> ResultType<A, DataError>.then(
-    next: suspend (A) -> ResultType<B, DataError>,
-): ResultType<B, DataError> = when (this) {
-    is ResultType.Success -> next(data)
-    is ResultType.Failure -> this
-}
-
-/**
- * Health-related responses must not be stored by caches.
- */
-private suspend inline fun <T, reified R : Any> RoutingContext.respondPrivately(
-    result: ResultType<T, DataError>,
-    toDto: (T) -> R,
-) {
-    when (result) {
-        is ResultType.Success -> {
-            call.response.header(HttpHeaders.CacheControl, "no-store")
-            call.respond(HttpStatusCode.OK, toDto(result.data))
-        }
-
-        is ResultType.Failure -> respondWithDataError(result.error)
     }
 }

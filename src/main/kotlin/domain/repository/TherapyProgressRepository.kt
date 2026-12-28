@@ -5,6 +5,7 @@ import com.simbiri.domain.model.common.Timestamp
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.progress.JourneyEntry
 import com.simbiri.domain.model.progress.WellbeingCheck
+import com.simbiri.domain.model.recommendation.PracticeHistoryEntry
 import com.simbiri.domain.model.therapy.TherapyRunRecord
 import com.simbiri.domain.model.therapy.TherapySessionRun
 import com.simbiri.domain.util.DataError
@@ -50,6 +51,14 @@ interface TherapyProgressRepository {
     suspend fun getJourneyEntries(
         userId: UserId,
     ): ResultType<List<JourneyEntry>, DataError>
+
+    /**
+     * Returns the latest runs with their sessions' goals, newest first.
+     */
+    suspend fun getPracticeHistory(
+        userId: UserId,
+        limit: Int,
+    ): ResultType<List<PracticeHistoryEntry>, DataError>
 
     /**
      * Stores a check once. Sending it again returns the stored answers.

@@ -1,0 +1,35 @@
+package com.simbiri.domain.repository
+
+import com.simbiri.domain.model.common.UserId
+import com.simbiri.domain.model.preferences.ConsentDecision
+import com.simbiri.domain.model.preferences.ConsentType
+import com.simbiri.domain.model.therapy.TherapyContraindication
+import com.simbiri.domain.util.DataError
+import com.simbiri.domain.util.ResultType
+
+interface UserPreferencesRepository {
+
+    /**
+     * Returns the latest decision for each type the user has decided on.
+     */
+    suspend fun getConsents(
+        userId: UserId,
+    ): ResultType<Map<ConsentType, ConsentDecision>, DataError>
+
+    /**
+     * Adds a decision without removing earlier ones.
+     */
+    suspend fun recordConsent(
+        userId: UserId,
+        decision: ConsentDecision,
+    ): ResultType<Unit, DataError>
+
+    suspend fun getAvoidedContent(
+        userId: UserId,
+    ): ResultType<Set<TherapyContraindication>, DataError>
+
+    suspend fun replaceAvoidedContent(
+        userId: UserId,
+        avoided: Set<TherapyContraindication>,
+    ): ResultType<Unit, DataError>
+}

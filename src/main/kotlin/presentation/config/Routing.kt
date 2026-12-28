@@ -1,7 +1,9 @@
 package com.simbiri.presentation.config
 
 import com.simbiri.application.community.joinrequest.*
+import com.simbiri.application.preferences.*
 import com.simbiri.application.progress.*
+import com.simbiri.application.recommendation.GetRecommendationsUseCase
 import com.simbiri.application.therapy.session.CreateNextTherapyVersionUseCase
 import com.simbiri.application.user.AssignUserTypeUseCase
 import com.simbiri.application.auth.AuthenticateUserUseCase
@@ -86,6 +88,13 @@ fun Application.configureRouting() {
     val getJourneySummaryUseCase: GetJourneySummaryUseCase by inject()
     val recordWellbeingCheckUseCase: RecordWellbeingCheckUseCase by inject()
     val getWellbeingChecksUseCase: GetWellbeingChecksUseCase by inject()
+
+    // Preferences and recommendations
+    val getConsentsUseCase: GetConsentsUseCase by inject()
+    val decideConsentUseCase: DecideConsentUseCase by inject()
+    val getAvoidedContentUseCase: GetAvoidedContentUseCase by inject()
+    val updateAvoidedContentUseCase: UpdateAvoidedContentUseCase by inject()
+    val getRecommendationsUseCase: GetRecommendationsUseCase by inject()
 
     // User administration
     val assignUserTypeUseCase: AssignUserTypeUseCase by inject()
@@ -196,6 +205,17 @@ fun Application.configureRouting() {
                 getJourneySummaryUseCase = getJourneySummaryUseCase,
                 recordWellbeingCheckUseCase = recordWellbeingCheckUseCase,
                 getWellbeingChecksUseCase = getWellbeingChecksUseCase,
+            )
+
+            userPreferencesRoutes(
+                getConsentsUseCase = getConsentsUseCase,
+                decideConsentUseCase = decideConsentUseCase,
+                getAvoidedContentUseCase = getAvoidedContentUseCase,
+                updateAvoidedContentUseCase = updateAvoidedContentUseCase,
+            )
+
+            recommendationRoutes(
+                getRecommendationsUseCase = getRecommendationsUseCase,
             )
 
             managedUserRoutes(

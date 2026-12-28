@@ -3,17 +3,21 @@ package com.simbiri.data.repository
 import com.simbiri.data.database.entity.progress.TherapyModuleProgressTable
 import com.simbiri.data.database.entity.progress.TherapySessionRunTable
 import com.simbiri.data.database.entity.progress.WellbeingCheckTable
+import com.simbiri.data.database.entity.therapy.TherapySessionGoalTable
 import com.simbiri.data.database.entity.therapy.TherapySessionTable
 import com.simbiri.data.database.utils.dbQuery
 import com.simbiri.data.repository.util.databaseError
 import com.simbiri.domain.model.common.TherapyModuleId
 import com.simbiri.domain.model.common.TherapySessionId
 import com.simbiri.domain.model.common.TherapySessionRunId
+import com.simbiri.domain.model.common.TherapySessionSeriesId
 import com.simbiri.domain.model.common.Timestamp
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.common.WellbeingCheckId
 import com.simbiri.domain.model.progress.JourneyEntry
 import com.simbiri.domain.model.progress.WellbeingCheck
+import com.simbiri.domain.model.recommendation.PracticeHistoryEntry
+import com.simbiri.domain.model.therapy.TherapyGoal
 import com.simbiri.domain.model.therapy.TherapyModuleProgress
 import com.simbiri.domain.model.therapy.TherapyModuleProgressStatus
 import com.simbiri.domain.model.therapy.TherapyRunRecord
@@ -156,6 +160,39 @@ class TherapyProgressRepoImpl(
                         moodAfter = row[TherapySessionRunTable.moodAfter],
                     )
                 }
+        )
+    }
+
+    override suspend fun getPracticeHistory(
+        userId: UserId,
+        limit: Int,
+    ): ResultType<List<PracticeHistoryEntry>, DataError> = query("getPracticeHistory", userId) {
+        val rows = (TherapySessionRunTable innerJoin TherapySessionTable).selectAll()
+            .where { TherapySessionRunTable.userId eq userId.value }
+            .orderBy(TherapySessionRunTable.startedAt, SortOrder.DESC)
+            .limit(limit)
+            .toList()
+        val sessionIds = rows.map { row -> row[TherapySessionRunTable.therapySessionId] }.distinct()
+        val goalsBySessionId = TherapySessionGoalTable.selectAll()
+            .where { TherapySessionGoalTable.therapySessionId inList sessionIds }
+            .groupBy(
+                keySelector = { row -> row[TherapySessionGoalTable.therapySessionId] },
+                valueTransform = { row -> TherapyGoal.valueOf(row[TherapySessionGoalTable.goal]) },
+            )
+
+        ResultType.Success(
+            rows.map { row ->
+                PracticeHistoryEntry(
+                    seriesId = TherapySessionSeriesId(row[TherapySessionTable.seriesId]),
+                    goals = goalsBySessionId[row[TherapySessionRunTable.therapySessionId]].orEmpty().toSet(),
+                    status = TherapyRunStatus.valueOf(row[TherapySessionRunTable.status]),
+                    startedAt = row[TherapySessionRunTable.startedAt],
+                    startUtcOffsetMinutes = row[TherapySessionRunTable.startUtcOffsetMinutes],
+                    moodBefore = row[TherapySessionRunTable.moodBefore],
+                    moodAfter = row[TherapySessionRunTable.moodAfter],
+                    rating = row[TherapySessionRunTable.rating],
+                )
+            }
         )
     }
 

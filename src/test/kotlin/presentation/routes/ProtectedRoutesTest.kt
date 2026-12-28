@@ -43,6 +43,11 @@ class ProtectedRoutesTest {
         Get to "/me/journey",
         Get to "/me/wellbeing-checks",
         Put to "/me/wellbeing-checks/$id",
+        Get to "/me/consents",
+        Put to "/me/consents/PERSONALIZATION",
+        Get to "/me/content-preferences",
+        Put to "/me/content-preferences",
+        Get to "/me/recommendations",
 
         Put to "/management/users/$id/type",
 

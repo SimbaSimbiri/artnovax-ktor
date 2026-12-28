@@ -6,7 +6,9 @@ import com.simbiri.data.repository.AccessTokenSessionCommandRepoImpl
 import com.simbiri.data.repository.AccessTokenSessionRepoImpl
 import com.simbiri.data.repository.CommunityRepoImpl
 import com.simbiri.data.repository.TherapyContentRepoImpl
+import com.simbiri.data.repository.UserPreferencesRepoImpl
 import com.simbiri.data.repository.UserRepoImpl
+import com.simbiri.domain.repository.UserPreferencesRepository
 import com.simbiri.domain.repository.UserRepository
 import com.simbiri.domain.repository.CommunityRepository
 import com.simbiri.domain.repository.TherapyContentRepository
@@ -89,6 +91,7 @@ val dataModule = module {
     singleOf(::TherapyContentRepoImpl).bind<TherapyContentRepository>()
     singleOf(::TherapyAssetRepoImpl).bind<TherapyAssetRepository>()
     singleOf(::TherapyProgressRepoImpl).bind<TherapyProgressRepository>()
+    singleOf(::UserPreferencesRepoImpl).bind<UserPreferencesRepository>()
     // s3 asset uploads for modules
     single {
         val regionName = System.getenv("AWS_REGION") ?: "us-east-1"
