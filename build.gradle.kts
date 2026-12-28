@@ -1,3 +1,5 @@
+import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.ktor)
@@ -38,12 +40,26 @@ dependencies {
     implementation(libs.exposed.core)
     implementation(libs.exposed.jdbc)
     implementation(libs.exposed.java.time)
+    implementation(libs.flyway.core)
+    implementation(libs.flyway.postgresql)
     // aws s3
     implementation(libs.aws.sdk.s3)
 
     testImplementation(libs.ktor.server.test.host)
     testImplementation(libs.kotlin.test.junit)
     testImplementation(libs.testcontainers.postgresql)
+}
+
+/*
+ * Flyway and other libraries find their plugins through META-INF/services.
+ * Several jars contain the same file names, so they must be merged rather
+ * than overwritten in the deployable jar.
+ */
+tasks.named<ShadowJar>("shadowJar") {
+    mergeServiceFiles()
+    filesMatching("META-INF/services/**") {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    }
 }
 
 tasks.test {
