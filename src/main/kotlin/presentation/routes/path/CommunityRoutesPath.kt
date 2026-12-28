@@ -36,5 +36,23 @@ class CommunityRoutesPath(
         )
     }
 
-
+    /**
+     * Pending requests to join an APPROVAL community.
+     */
+    @Resource("{communityId}/join-requests")
+    data class JoinRequests(
+        val parent: CommunityRoutesPath = CommunityRoutesPath(),
+        val communityId: String,
+    ) {
+        @Resource("{userId}")
+        data class ByUser(
+            val parent: JoinRequests,
+            val userId: String,
+        ) {
+            @Resource("approve")
+            data class Approve(
+                val parent: ByUser,
+            )
+        }
+    }
 }

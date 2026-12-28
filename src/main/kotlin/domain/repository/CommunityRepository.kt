@@ -3,6 +3,7 @@ package com.simbiri.domain.repository
 import com.simbiri.domain.model.common.CommunityId
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.community.Community
+import com.simbiri.domain.model.community.CommunityJoinRequest
 import com.simbiri.domain.model.community.CommunityMember
 import com.simbiri.domain.model.community.CommunityMemberAssignment
 import com.simbiri.domain.model.community.CommunityParticipantRole
@@ -51,6 +52,14 @@ interface CommunityRepository {
         communityId: CommunityId,
     ): ResultType<List<CommunityMember>, DataError>
 
+    /**
+     * Returns NotFound when the user is not a member of the community.
+     */
+    suspend fun getMember(
+        communityId: CommunityId,
+        userId: UserId,
+    ): ResultType<CommunityMember, DataError>
+
     suspend fun addMember(
         communityId: CommunityId,
         userId: UserId,
@@ -69,6 +78,36 @@ interface CommunityRepository {
     ): ResultType<Unit, DataError>
 
     suspend fun removeMember(
+        communityId: CommunityId,
+        userId: UserId,
+    ): ResultType<Unit, DataError>
+
+    // Join requests
+
+    /**
+     * Returns DuplicateResource when the user already has a pending request.
+     */
+    suspend fun createJoinRequest(
+        communityId: CommunityId,
+        userId: UserId,
+    ): ResultType<Unit, DataError>
+
+    /**
+     * Returns pending requests, oldest first.
+     */
+    suspend fun getJoinRequests(
+        communityId: CommunityId,
+    ): ResultType<List<CommunityJoinRequest>, DataError>
+
+    /**
+     * Atomically replaces a pending request with a MEMBER membership.
+     */
+    suspend fun approveJoinRequest(
+        communityId: CommunityId,
+        userId: UserId,
+    ): ResultType<Unit, DataError>
+
+    suspend fun deleteJoinRequest(
         communityId: CommunityId,
         userId: UserId,
     ): ResultType<Unit, DataError>

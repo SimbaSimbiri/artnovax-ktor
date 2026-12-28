@@ -1,5 +1,6 @@
 package com.simbiri.presentation.config
 
+import com.simbiri.application.community.joinrequest.*
 import com.simbiri.application.auth.AuthenticateUserUseCase
 import com.simbiri.application.auth.ChangeCurrentUserPasswordUseCase
 import com.simbiri.application.auth.LogoutAllDevicesUseCase
@@ -68,6 +69,12 @@ fun Application.configureRouting() {
     val updateCommunityMemberRoleUseCase: UpdateCommunityMemberRoleUseCase by inject()
     val removeCommunityMemberUseCase: RemoveCommunityMemberUseCase by inject()
 
+    // Community join-request use cases
+    val requestToJoinCommunityUseCase: RequestToJoinCommunityUseCase by inject()
+    val getCommunityJoinRequestsUseCase: GetCommunityJoinRequestsUseCase by inject()
+    val approveCommunityJoinRequestUseCase: ApproveCommunityJoinRequestUseCase by inject()
+    val removeCommunityJoinRequestUseCase: RemoveCommunityJoinRequestUseCase by inject()
+
     // Public therapy-content query use cases
     val getPublishedTherapySessionsUseCase: GetPublishedTherapySessionsUseCase by inject()
     val getPublishedTherapySessionByIdUseCase: GetPublishedTherapySessionByIdUseCase by inject()
@@ -111,20 +118,12 @@ fun Application.configureRouting() {
         )
 
         communityRoutes(
-            createCommunityUseCase = createCommunityUseCase,
-            createCommunitiesInBulkUseCase = createCommunitiesInBulkUseCase,
             getCommunityByIdUseCase = getCommunityByIdUseCase,
             getCommunitiesUseCase = getCommunitiesUseCase,
-            updateCommunityUseCase = updateCommunityUseCase,
-            deleteCommunityUseCase = deleteCommunityUseCase,
         )
 
         communityMemberRoutes(
-            addCommunityMemberUseCase = addCommunityMemberUseCase,
-            addCommunityMembersInBulkUseCase = addCommunityMembersInBulkUseCase,
             getCommunityMembersUseCase = getCommunityMembersUseCase,
-            updateCommunityMemberRoleUseCase = updateCommunityMemberRoleUseCase,
-            removeCommunityMemberUseCase = removeCommunityMemberUseCase,
         )
 
         publishedTherapyRoutes(
@@ -148,6 +147,26 @@ fun Application.configureRouting() {
 
             currentUserSessionRoutes(
                 logoutAllDevicesUseCase = logoutAllDevicesUseCase,
+            )
+
+            communityMutationRoutes(
+                createCommunityUseCase = createCommunityUseCase,
+                createCommunitiesInBulkUseCase = createCommunitiesInBulkUseCase,
+                updateCommunityUseCase = updateCommunityUseCase,
+                deleteCommunityUseCase = deleteCommunityUseCase,
+            )
+            communityMemberMutationRoutes(
+                addCommunityMemberUseCase = addCommunityMemberUseCase,
+                addCommunityMembersInBulkUseCase = addCommunityMembersInBulkUseCase,
+                updateCommunityMemberRoleUseCase = updateCommunityMemberRoleUseCase,
+                removeCommunityMemberUseCase = removeCommunityMemberUseCase,
+            )
+
+            communityJoinRequestRoutes(
+                requestToJoinCommunityUseCase = requestToJoinCommunityUseCase,
+                getCommunityJoinRequestsUseCase = getCommunityJoinRequestsUseCase,
+                approveCommunityJoinRequestUseCase = approveCommunityJoinRequestUseCase,
+                removeCommunityJoinRequestUseCase = removeCommunityJoinRequestUseCase,
             )
 
             managedTherapyRoutes(

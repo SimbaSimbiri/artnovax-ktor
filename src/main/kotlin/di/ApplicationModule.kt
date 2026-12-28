@@ -10,6 +10,8 @@ import com.simbiri.application.auth.RefreshAccessTokenUseCase
 import com.simbiri.application.auth.RegisterUserUseCase
 import com.simbiri.application.auth.ValidateAccessTokenSessionUseCase
 import com.simbiri.application.community.*
+import com.simbiri.application.community.context.CommunityContextLoader
+import com.simbiri.application.community.joinrequest.*
 import com.simbiri.application.community.member.*
 import com.simbiri.application.therapy.context.TherapyContentContextLoader
 import com.simbiri.application.therapy.lifecycle.ArchiveTherapyContentUseCase
@@ -73,6 +75,9 @@ val applicationModule = module {
     singleOf(::GetCurrentUserUseCase)
     singleOf(::UpdateCurrentUserProfileUseCase)
 
+    // Community application support
+    singleOf(::CommunityContextLoader)
+
     // Community use cases
     singleOf(::CreateCommunityUseCase)
     singleOf(::CreateCommunitiesInBulkUseCase)
@@ -80,6 +85,12 @@ val applicationModule = module {
     singleOf(::GetCommunitiesUseCase)
     singleOf(::UpdateCommunityUseCase)
     singleOf(::DeleteCommunityUseCase)
+
+    // Community join-request use cases
+    singleOf(::RequestToJoinCommunityUseCase)
+    singleOf(::GetCommunityJoinRequestsUseCase)
+    singleOf(::ApproveCommunityJoinRequestUseCase)
+    singleOf(::RemoveCommunityJoinRequestUseCase)
 
     // Community membership use cases
     singleOf(::AddCommunityMemberUseCase)

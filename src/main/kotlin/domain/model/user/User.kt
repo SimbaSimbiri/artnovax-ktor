@@ -45,4 +45,7 @@ data class User(
 
     val canPublishTherapyContent: Boolean
         get() = type.canPublishTherapyContent
+
+    val canManageAnyCommunity: Boolean
+        get() = type.canManageAnyCommunity
 }

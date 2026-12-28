@@ -36,7 +36,20 @@ enum class UserType(
     val canPublishTherapyContent: Boolean
         get() = this in THERAPY_CONTENT_PUBLISHER_TYPES
 
+    /**
+     * Whether this user type may approve communities and manage those
+     * owned by other users.
+     */
+    val canManageAnyCommunity: Boolean
+        get() = this in COMMUNITY_ADMINISTRATOR_TYPES
+
     companion object {
+        private val COMMUNITY_ADMINISTRATOR_TYPES: Set<UserType> =
+            setOf(
+                ADMIN_EXEC,
+                DEV,
+            )
+
         private val SOCIAL_LINK_CAPABLE_TYPES: Set<UserType> =
             setOf(
                 PSYCHOLOGIST,

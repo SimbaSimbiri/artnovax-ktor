@@ -5,7 +5,11 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class CommunityUpsertDto(
-    val ownerId: String,
+    /**
+     * Optional. New communities belong to the authenticated user; on update,
+     * a different value transfers ownership.
+     */
+    val ownerId: String? = null,
     val name: String,
     val description: String,
     val profileUrl: String? = null,
@@ -15,6 +19,9 @@ data class CommunityUpsertDto(
     val privatePosts: Boolean = true,
     val category: String? = null,
     val joinPermission: Int,
-    val approved: Boolean = false,
+    /**
+     * Only honored for community administrators.
+     */
+    val approved: Boolean? = null,
     val socialLinks: List<SocialLinkUpsertDto> = emptyList(),
 )
