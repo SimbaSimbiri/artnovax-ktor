@@ -14,10 +14,12 @@ fun RequestValidationConfig.validateCommunityUpsert() {
             ?: ValidationResult.Valid
     }
 
-    validate<List<CommunityUpsertDto>> { communities ->
+    // Element types are erased at runtime, so every list validator
+    // receives every list body and must check its own items only.
+    validate<List<*>> { communities ->
         val firstError =
-            communities.withIndex().firstNotNullOfOrNull { (index, dto) ->
-                validateCommunityRequestShape(dto)?.let { reason ->
+            communities.withIndex().firstNotNullOfOrNull { (index, item) ->
+                (item as? CommunityUpsertDto)?.let(::validateCommunityRequestShape)?.let { reason ->
                     "communities[$index]: $reason"
                 }
             }
@@ -32,6 +34,7 @@ private fun validateCommunityRequestShape(
     dto: CommunityUpsertDto,
 ): String? {
     if (
+        dto.ownerId != null &&
         runCatching {
             UUID.fromString(dto.ownerId)
         }.getOrNull() == null

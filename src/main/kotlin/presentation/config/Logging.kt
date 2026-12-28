@@ -7,6 +7,6 @@ import org.slf4j.event.Level
 
 fun Application.configureLogging() {
     install(CallLogging){
-        level = Level.DEBUG
+        level = Level.INFO
     }
 }
