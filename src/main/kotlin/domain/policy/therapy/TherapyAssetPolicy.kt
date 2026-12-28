@@ -16,8 +16,8 @@ object TherapyAssetPolicy {
     private const val MAX_STORAGE_KEY_LENGTH = 1_024
     private const val MAX_MIME_TYPE_LENGTH = 255
     private const val MAX_LOCALE_LENGTH = 35
-    private const val MAX_ALT_TEXT_LENGTH = 1_000
-    private const val MAX_TRANSCRIPT_LENGTH = 100_000
+    const val MAX_ALT_TEXT_LENGTH = 2_000
+    const val MAX_TRANSCRIPT_LENGTH = 100_000
 
     private const val MAX_ASSET_SIZE_BYTES =
         1_073_741_824L

@@ -1,6 +1,6 @@
 package com.simbiri.domain.policy.therapy
 
-import com.simbiri.application.therapy.asset.TherapyAssetUploadRequest
+import com.simbiri.domain.storage.TherapyAssetUploadRequest
 import com.simbiri.domain.model.therapy.TherapyAssetRole
 import com.simbiri.domain.util.DataError
 import java.util.Locale
@@ -11,8 +11,8 @@ object TherapyAssetUploadPolicy {
     private const val MAX_VIDEO_SIZE_BYTES = 750L * 1_024L * 1_024L
     private const val MAX_TEXT_SIZE_BYTES = 5L * 1_024L * 1_024L
     private const val MAX_FALLBACK_SIZE_BYTES = 750L * 1_024L * 1_024L
-    private const val MAX_ALT_TEXT_LENGTH = 2_000
-    private const val MAX_TRANSCRIPT_LENGTH = 100_000
+    private const val MAX_ALT_TEXT_LENGTH = TherapyAssetPolicy.MAX_ALT_TEXT_LENGTH
+    private const val MAX_TRANSCRIPT_LENGTH = TherapyAssetPolicy.MAX_TRANSCRIPT_LENGTH
 
     private val SHA_256_PATTERN = Regex("^[A-Fa-f0-9]{64}$")
     private val LOCALE_PATTERN = Regex("^[A-Za-z]{2,8}([_-][A-Za-z0-9]{1,8})*$")

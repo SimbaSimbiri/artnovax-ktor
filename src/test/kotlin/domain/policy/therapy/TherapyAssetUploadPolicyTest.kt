@@ -1,6 +1,6 @@
 package com.simbiri.domain.policy.therapy
 
-import com.simbiri.application.therapy.asset.TherapyAssetUploadRequest
+import com.simbiri.domain.storage.TherapyAssetUploadRequest
 import com.simbiri.domain.model.common.TherapyModuleId
 import com.simbiri.domain.model.common.TherapySessionId
 import com.simbiri.domain.model.therapy.TherapyAssetRole

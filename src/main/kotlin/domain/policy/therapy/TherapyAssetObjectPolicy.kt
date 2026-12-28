@@ -1,6 +1,6 @@
 package com.simbiri.domain.policy.therapy
 
-import com.simbiri.application.therapy.asset.ConfirmTherapyAssetUploadRequest
+import com.simbiri.domain.storage.ConfirmTherapyAssetUploadRequest
 import com.simbiri.domain.storage.TherapyStoredObject
 import com.simbiri.domain.util.DataError
 
