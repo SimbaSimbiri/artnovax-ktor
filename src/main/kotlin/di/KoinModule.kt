@@ -37,6 +37,8 @@ import com.simbiri.domain.storage.TherapyAssetUploadGateway
 import software.amazon.awssdk.regions.Region
 import software.amazon.awssdk.services.s3.presigner.S3Presigner
 import com.simbiri.data.repository.TherapyAssetRepoImpl
+import com.simbiri.data.repository.TherapyProgressRepoImpl
+import com.simbiri.domain.repository.TherapyProgressRepository
 import com.simbiri.data.storage.S3TherapyAssetObjectStorage
 import com.simbiri.domain.repository.TherapyAssetRepository
 import com.simbiri.domain.storage.TherapyAssetObjectStorage
@@ -86,6 +88,7 @@ val dataModule = module {
     // therapy repo
     singleOf(::TherapyContentRepoImpl).bind<TherapyContentRepository>()
     singleOf(::TherapyAssetRepoImpl).bind<TherapyAssetRepository>()
+    singleOf(::TherapyProgressRepoImpl).bind<TherapyProgressRepository>()
     // s3 asset uploads for modules
     single {
         val regionName = System.getenv("AWS_REGION") ?: "us-east-1"

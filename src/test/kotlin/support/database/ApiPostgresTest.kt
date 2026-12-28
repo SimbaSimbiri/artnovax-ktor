@@ -5,11 +5,13 @@ import com.simbiri.data.database.entity.user.UserTable
 import com.simbiri.data.repository.CommunityRepoImpl
 import com.simbiri.data.repository.TherapyAssetRepoImpl
 import com.simbiri.data.repository.TherapyContentRepoImpl
+import com.simbiri.data.repository.TherapyProgressRepoImpl
 import com.simbiri.data.repository.UserRepoImpl
 import com.simbiri.domain.model.user.UserType
 import com.simbiri.domain.repository.CommunityRepository
 import com.simbiri.domain.repository.TherapyAssetRepository
 import com.simbiri.domain.repository.TherapyContentRepository
+import com.simbiri.domain.repository.TherapyProgressRepository
 import com.simbiri.domain.repository.UserRepository
 import com.simbiri.support.routing.accessTokenFor
 import com.simbiri.support.routing.configureApiForTest
@@ -60,6 +62,7 @@ abstract class ApiPostgresTest {
                     single<CommunityRepository> { CommunityRepoImpl(database) }
                     single<TherapyContentRepository> { TherapyContentRepoImpl(database) }
                     single<TherapyAssetRepository> { TherapyAssetRepoImpl(database) }
+                    single<TherapyProgressRepository> { TherapyProgressRepoImpl(database, clock = get()) }
                 }
             )
         }

@@ -36,6 +36,14 @@ class ProtectedRoutesTest {
         Put to "/me/password",
         Delete to "/me/sessions",
 
+        Get to "/me/therapy-runs",
+        Get to "/me/therapy-runs/$id",
+        Put to "/me/therapy-runs/$id",
+        Delete to "/me/therapy-runs/$id",
+        Get to "/me/journey",
+        Get to "/me/wellbeing-checks",
+        Put to "/me/wellbeing-checks/$id",
+
         Put to "/management/users/$id/type",
 
         Post to "/communities",

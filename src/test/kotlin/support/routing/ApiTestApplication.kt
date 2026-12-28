@@ -10,6 +10,7 @@ import com.simbiri.domain.repository.RefreshSessionCleanupRepository
 import com.simbiri.domain.repository.RefreshSessionRepository
 import com.simbiri.domain.repository.TherapyAssetRepository
 import com.simbiri.domain.repository.TherapyContentRepository
+import com.simbiri.domain.repository.TherapyProgressRepository
 import com.simbiri.domain.repository.UserRegistrationRepository
 import com.simbiri.domain.repository.UserRepository
 import com.simbiri.domain.security.AccessTokenIssuer
@@ -73,6 +74,7 @@ private val stubInfrastructureModule = module {
     single { unusedStub<RefreshSessionCleanupRepository>() }
     single { unusedStub<TherapyContentRepository>() }
     single { unusedStub<TherapyAssetRepository>() }
+    single { unusedStub<TherapyProgressRepository>() }
     single { unusedStub<TherapyAssetObjectStorage>() }
     single { unusedStub<TherapyAssetUploadGateway>() }
     single { unusedStub<PasswordHasher>() }
