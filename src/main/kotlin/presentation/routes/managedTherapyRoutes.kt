@@ -17,7 +17,7 @@ import com.simbiri.presentation.utils.therapy.toManagedTherapyFiltersOrFailure
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.resources.get
 import io.ktor.server.response.respond
-import io.ktor.server.routing.Routing
+import io.ktor.server.routing.Route
 
 /**
  * Authenticated therapy-content management queries.
@@ -26,7 +26,7 @@ import io.ktor.server.routing.Routing
  * Content ownership and role capabilities remain enforced by application
  * use cases and domain access policies.
  */
-fun Routing.managedTherapyRoutes(
+fun Route.managedTherapyRoutes(
     getManagedTherapySessionsUseCase: GetManagedTherapySessionsUseCase,
     getManagedTherapySessionByIdUseCase: GetManagedTherapySessionByIdUseCase,
     getLatestManagedTherapySessionVersionUseCase: GetLatestManagedTherapySessionVersionUseCase,

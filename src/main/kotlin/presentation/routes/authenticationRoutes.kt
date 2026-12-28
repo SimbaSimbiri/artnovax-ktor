@@ -14,7 +14,7 @@ import io.ktor.server.request.receive
 import io.ktor.server.resources.post
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
-import io.ktor.server.routing.Routing
+import io.ktor.server.routing.Route
 
 /**
  * Function contract used by the route after HTTP parsing.
@@ -31,7 +31,7 @@ internal typealias AuthenticateUserHandler = suspend (
 /**
  * Public authentication routes backed by the production use case.
  */
-fun Routing.authenticationRoutes(
+fun Route.authenticationRoutes(
     authenticateUserUseCase: AuthenticateUserUseCase,
 ) {
     authenticationRoutes(
@@ -47,7 +47,7 @@ fun Routing.authenticationRoutes(
 /**
  * Public password-authentication endpoint.
  */
-internal fun Routing.authenticationRoutes(
+internal fun Route.authenticationRoutes(
     authenticateUser: AuthenticateUserHandler,
 ) {
 

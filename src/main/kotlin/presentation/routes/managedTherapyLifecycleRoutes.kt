@@ -15,7 +15,7 @@ import com.simbiri.presentation.utils.therapy.parseTherapySessionIdOrFailure
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.resources.post
 import io.ktor.server.response.respond
-import io.ktor.server.routing.Routing
+import io.ktor.server.routing.Route
 import io.ktor.server.routing.RoutingContext
 
 /**
@@ -23,7 +23,7 @@ import io.ktor.server.routing.RoutingContext
  *
  * Authorization and lifecycle rules remain in the application and domain layers.
  */
-fun Routing.managedTherapyLifecycleRoutes(
+fun Route.managedTherapyLifecycleRoutes(
     submitTherapyContentForReviewUseCase: SubmitTherapyContentForReviewUseCase,
     returnTherapyContentToDraftUseCase: ReturnTherapyContentToDraftUseCase,
     publishTherapyContentUseCase: PublishTherapyContentUseCase,

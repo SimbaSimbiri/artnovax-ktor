@@ -13,9 +13,9 @@ import com.simbiri.presentation.utils.therapy.parseTherapySessionIdOrFailure
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.resources.get
 import io.ktor.server.response.respond
-import io.ktor.server.routing.Routing
+import io.ktor.server.routing.Route
 
-fun Routing.publishedTherapyAssetRoutes(
+fun Route.publishedTherapyAssetRoutes(
     getPublishedTherapyAssetDownloadUseCase: GetPublishedTherapyAssetDownloadUseCase,
 ) {
 
@@ -69,7 +69,7 @@ fun Routing.publishedTherapyAssetRoutes(
     }
 }
 
-fun Routing.managedTherapyAssetRoutes(
+fun Route.managedTherapyAssetRoutes(
     getManagedTherapyAssetDownloadUseCase: GetManagedTherapyAssetDownloadUseCase,
 ) {
 

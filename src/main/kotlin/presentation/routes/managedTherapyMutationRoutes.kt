@@ -22,14 +22,14 @@ import io.ktor.server.resources.post
 import io.ktor.server.resources.put
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
-import io.ktor.server.routing.Routing
+import io.ktor.server.routing.Route
 
 /**
  * Authenticated therapy-content draft mutations.
  *
  * Actor identity is always derived from the JWT principal.
  */
-fun Routing.managedTherapyMutationRoutes(
+fun Route.managedTherapyMutationRoutes(
     createTherapyDraftUseCase: CreateTherapyDraftUseCase,
 
     updateTherapyDraftUseCase: UpdateTherapyDraftUseCase,
