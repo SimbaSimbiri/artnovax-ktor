@@ -1,5 +1,6 @@
 package com.simbiri.presentation.routes
 
+import com.simbiri.application.therapy.session.CreateNextTherapyVersionUseCase
 import com.simbiri.application.therapy.session.CreateTherapyDraftUseCase
 import com.simbiri.application.therapy.session.DeleteTherapyDraftUseCase
 import com.simbiri.application.therapy.session.UpdateTherapyDraftUseCase
@@ -35,7 +36,44 @@ fun Route.managedTherapyMutationRoutes(
     updateTherapyDraftUseCase: UpdateTherapyDraftUseCase,
 
     deleteTherapyDraftUseCase: DeleteTherapyDraftUseCase,
+
+    createNextTherapyVersionUseCase: CreateNextTherapyVersionUseCase,
 ) {
+
+    // POST /management/therapy-sessions/{therapySessionId}/versions
+    post<ManagedTherapyRoutesPath.Versions> { path ->
+        call.preventTherapyMutationCaching()
+
+        val actorId = authenticatedUserIdOrRespondUnauthorized() ?: return@post
+        val therapySessionId = when (val result = parseTherapySessionIdOrFailure(
+            operation = "createNextTherapyVersion",
+            rawTherapySessionId = path.therapySessionId,
+        )) {
+            is ResultType.Success -> result.data
+            is ResultType.Failure -> {
+                respondWithDataError(result.error)
+                return@post
+            }
+        }
+
+        when (val result = createNextTherapyVersionUseCase(actorId, therapySessionId)) {
+            is ResultType.Success -> {
+                val createdId = result.data.therapySessionId.value.toString()
+
+                call.response.header(HttpHeaders.Location, "/management/therapy-sessions/$createdId")
+                call.respond(
+                    status = HttpStatusCode.Created,
+                    message = CreatedTherapyDraftResponseDto(
+                        therapySessionId = createdId,
+                        status = TherapyContentStatus.DRAFT.name,
+                        version = result.data.version,
+                    ),
+                )
+            }
+
+            is ResultType.Failure -> respondWithDataError(result.error)
+        }
+    }
 
     // POST /management/therapy-sessions
     post<ManagedTherapyRoutesPath> {

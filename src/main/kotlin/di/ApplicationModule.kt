@@ -14,6 +14,7 @@ import com.simbiri.application.community.context.CommunityContextLoader
 import com.simbiri.application.community.joinrequest.*
 import com.simbiri.application.community.member.*
 import com.simbiri.application.therapy.context.TherapyContentContextLoader
+import com.simbiri.application.therapy.session.CreateNextTherapyVersionUseCase
 import com.simbiri.application.user.AssignUserTypeUseCase
 import com.simbiri.application.therapy.lifecycle.ArchiveTherapyContentUseCase
 import com.simbiri.application.therapy.lifecycle.PublishTherapyContentUseCase
@@ -108,6 +109,7 @@ val applicationModule = module {
     singleOf(::CreateTherapyDraftUseCase)
     singleOf(::UpdateTherapyDraftUseCase)
     singleOf(::DeleteTherapyDraftUseCase)
+    singleOf(::CreateNextTherapyVersionUseCase)
 
     // Therapy module operations
     singleOf(::AddTherapyModuleUseCase)

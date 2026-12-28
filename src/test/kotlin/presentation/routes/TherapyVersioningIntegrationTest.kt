@@ -1,0 +1,153 @@
+package com.simbiri.presentation.routes
+
+import com.simbiri.data.repository.TherapyAssetRepoImpl
+import com.simbiri.data.repository.TherapyContentRepoImpl
+import com.simbiri.domain.model.common.TherapySessionId
+import com.simbiri.domain.model.common.UserId
+import com.simbiri.domain.model.therapy.TherapyAsset
+import com.simbiri.domain.model.therapy.TherapyAssetRole
+import com.simbiri.domain.model.therapy.TherapyContentStatus
+import com.simbiri.domain.model.therapy.TherapyGoal
+import com.simbiri.domain.model.therapy.TherapyIntensity
+import com.simbiri.domain.model.therapy.TherapyMediaType
+import com.simbiri.domain.model.therapy.TherapyModality
+import com.simbiri.domain.model.therapy.TherapyModule
+import com.simbiri.domain.model.therapy.TherapySession
+import com.simbiri.domain.model.user.UserType
+import com.simbiri.domain.util.DataError
+import com.simbiri.domain.util.ResultType
+import com.simbiri.support.database.ApiPostgresTest
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.testing.ApplicationTestBuilder
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.util.UUID
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
+
+class TherapyVersioningIntegrationTest : ApiPostgresTest() {
+    private val contentRepository by lazy { TherapyContentRepoImpl(database) }
+    private val assetRepository by lazy { TherapyAssetRepoImpl(database) }
+
+    @Test
+    fun `published content is revised through a new version`() = api {
+        val author = insertUser(UserType.PSYCHOLOGIST)
+        val otherAuthor = insertUser(UserType.PSYCHOLOGIST)
+        val publisher = insertUser(UserType.ADMIN_EXEC)
+        val first = createDraft(author)
+
+        expect(HttpStatusCode.Conflict, HttpMethod.Post, versions(first), author)
+        publish(first, author, publisher)
+
+        expect(HttpStatusCode.Forbidden, HttpMethod.Post, versions(first), otherAuthor)
+        val second = createdId(expect(HttpStatusCode.Created, HttpMethod.Post, versions(first), author))
+        expect(HttpStatusCode.Conflict, HttpMethod.Post, versions(first), author)
+
+        val original = load(first)
+        val draft = load(second)
+        assertEquals(2, draft.version)
+        assertEquals(original.seriesId, draft.seriesId)
+        assertEquals(TherapyContentStatus.DRAFT, draft.status)
+        assertEquals(original.modules.map { it.title }, draft.modules.map { it.title })
+        assertNotEquals(original.modules.first().id, draft.modules.first().id)
+        assertEquals(COVER_KEY, draft.coverAsset?.storageKey)
+
+        // The original remains available until its replacement is published.
+        expect(HttpStatusCode.OK, HttpMethod.Get, "/therapy-sessions/${first.value}", actor = null)
+        publish(second, author, publisher)
+        expect(HttpStatusCode.NotFound, HttpMethod.Get, "/therapy-sessions/${first.value}", actor = null)
+        expect(HttpStatusCode.OK, HttpMethod.Get, "/therapy-sessions/${second.value}", actor = null)
+        assertEquals(TherapyContentStatus.ARCHIVED, load(first).status)
+    }
+
+    @Test
+    fun `replacing a shared file keeps it for the other version`() = api {
+        val author = insertUser(UserType.PSYCHOLOGIST)
+        val first = createDraft(author)
+        publish(first, author, insertUser(UserType.ADMIN_EXEC))
+        val second = createdId(expect(HttpStatusCode.Created, HttpMethod.Post, versions(first), author))
+
+        assertEquals(emptySet(), replaceCover(second, "second-cover"))
+        assertEquals(setOf("second-cover"), replaceCover(second, "third-cover"))
+        assertEquals(COVER_KEY, load(first).coverAsset?.storageKey)
+    }
+
+    private suspend fun replaceCover(
+        sessionId: TherapySessionId,
+        storageKey: String,
+    ): Set<String> = assetRepository
+        .replaceAsset(sessionId, therapyModuleId = null, asset = cover(storageKey))
+        .orFail()
+        .replacedStorageKeys
+
+    private suspend fun ApplicationTestBuilder.publish(
+        sessionId: TherapySessionId,
+        author: UUID,
+        publisher: UUID,
+    ) {
+        val lifecycle = "/management/therapy-sessions/${sessionId.value}/lifecycle"
+        expect(HttpStatusCode.NoContent, HttpMethod.Post, "$lifecycle/submit-for-review", author)
+        expect(HttpStatusCode.NoContent, HttpMethod.Post, "$lifecycle/publish", publisher)
+    }
+
+    private suspend fun createDraft(
+        author: UUID,
+    ): TherapySessionId = contentRepository.createDraft(
+        TherapySession(
+            authorId = UserId(author),
+            title = "Grounding Through Color",
+            description = "A guided breathing and drawing exercise.",
+            intensity = TherapyIntensity.GENTLE,
+            locale = "en-KE",
+            goalTags = setOf(TherapyGoal.GROUNDING),
+            coverAsset = cover(COVER_KEY),
+            modules = List(3) { index ->
+                TherapyModule(
+                    orderIndex = index,
+                    title = "Step ${index + 1}",
+                    goal = "Support focused attention.",
+                    instructions = "Draw one slow line for each breath.",
+                    whyThisHelps = "Slow movement can support grounding.",
+                    modality = TherapyModality.DRAWING,
+                    estimatedDurationSeconds = 180,
+                )
+            },
+        )
+    ).orFail()
+
+    private suspend fun load(
+        sessionId: TherapySessionId,
+    ): TherapySession = contentRepository.getTherapySessionById(sessionId).orFail()
+
+    private fun cover(
+        storageKey: String,
+    ) = TherapyAsset(
+        role = TherapyAssetRole.SESSION_COVER,
+        mediaType = TherapyMediaType.IMAGE,
+        storageKey = storageKey,
+        mimeType = "image/png",
+        sizeBytes = 1_024,
+        sha256 = "a".repeat(64),
+        altText = "Blue brush strokes.",
+    )
+
+    private fun versions(
+        sessionId: TherapySessionId,
+    ) = "/management/therapy-sessions/${sessionId.value}/versions"
+
+    private fun createdId(
+        body: String,
+    ) = TherapySessionId(
+        UUID.fromString(Json.parseToJsonElement(body).jsonObject.getValue("therapySessionId").jsonPrimitive.content)
+    )
+
+    private fun <T> ResultType<T, DataError>.orFail(): T = assertIs<ResultType.Success<T>>(this).data
+
+    private companion object {
+        const val COVER_KEY = "first-cover"
+    }
+}

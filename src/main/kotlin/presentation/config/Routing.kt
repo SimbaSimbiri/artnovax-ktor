@@ -1,6 +1,7 @@
 package com.simbiri.presentation.config
 
 import com.simbiri.application.community.joinrequest.*
+import com.simbiri.application.therapy.session.CreateNextTherapyVersionUseCase
 import com.simbiri.application.user.AssignUserTypeUseCase
 import com.simbiri.application.auth.AuthenticateUserUseCase
 import com.simbiri.application.auth.ChangeCurrentUserPasswordUseCase
@@ -90,6 +91,7 @@ fun Application.configureRouting() {
     val createTherapyDraftUseCase: CreateTherapyDraftUseCase by inject()
     val updateTherapyDraftUseCase: UpdateTherapyDraftUseCase by inject()
     val deleteTherapyDraftUseCase: DeleteTherapyDraftUseCase by inject()
+    val createNextTherapyVersionUseCase: CreateNextTherapyVersionUseCase by inject()
     // Managed therapy-module mutations
     val addTherapyModuleUseCase: AddTherapyModuleUseCase by inject()
     val updateTherapyModuleUseCase: UpdateTherapyModuleUseCase by inject()
@@ -186,6 +188,7 @@ fun Application.configureRouting() {
                 createTherapyDraftUseCase = createTherapyDraftUseCase,
                 updateTherapyDraftUseCase = updateTherapyDraftUseCase,
                 deleteTherapyDraftUseCase = deleteTherapyDraftUseCase,
+                createNextTherapyVersionUseCase = createNextTherapyVersionUseCase,
             )
             managedTherapyModuleRoutes(
                 addTherapyModuleUseCase = addTherapyModuleUseCase,

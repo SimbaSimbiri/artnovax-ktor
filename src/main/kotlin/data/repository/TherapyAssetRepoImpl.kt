@@ -17,6 +17,7 @@ import com.simbiri.domain.util.DataError
 import com.simbiri.domain.util.ResultType
 import org.jetbrains.exposed.sql.Database
 import org.jetbrains.exposed.sql.ResultRow
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.inList
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.deleteWhere
@@ -148,6 +149,12 @@ class TherapyAssetRepoImpl(
                     }
                 }
 
+                // Other versions of this session may still use the same files.
+                val stillReferencedKeys = TherapyAssetTable.selectAll()
+                    .where { TherapyAssetTable.storageKey inList replacedStorageKeys }
+                    .map { row -> row[TherapyAssetTable.storageKey] }
+                    .toSet()
+
                 val now = clock.instant()
                 val therapyAssetUuid = UUID.randomUUID()
 
@@ -177,7 +184,7 @@ class TherapyAssetRepoImpl(
                 ResultType.Success(
                     TherapyAssetReplacementResult(
                         therapyAssetId = TherapyAssetId(therapyAssetUuid),
-                        replacedStorageKeys = replacedStorageKeys,
+                        replacedStorageKeys = replacedStorageKeys - stillReferencedKeys,
                     )
                 )
             }

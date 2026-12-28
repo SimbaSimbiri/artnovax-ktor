@@ -78,6 +78,23 @@ object TherapyContentLifecyclePolicy {
     }
 
     /**
+     * Drafts are edited in place; only content that can no longer change
+     * needs a new version.
+     */
+    fun validateNewVersionAllowed(
+        session: TherapySession,
+    ): DataError.Conflict? =
+        when (session.status) {
+            TherapyContentStatus.PUBLISHED, TherapyContentStatus.ARCHIVED -> null
+
+            TherapyContentStatus.DRAFT, TherapyContentStatus.IN_REVIEW ->
+                DataError.Conflict(
+                    message = "A new version can only be created from PUBLISHED or ARCHIVED " +
+                            "therapy content. status=${session.status}."
+                )
+        }
+
+    /**
      * A session can only be permanently deleted before it enters the
      * review and publication workflow.
      *
