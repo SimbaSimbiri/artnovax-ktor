@@ -133,5 +133,6 @@ class CommunityAccessPolicyTest {
         isAnonymous = false,
         isActive = true,
         socialLinks = emptyList(),
+        emailVerifiedAt = java.time.Instant.EPOCH,
     )
 }

@@ -17,8 +17,12 @@ sealed interface DataError : Error {
         val message: String
     ) : DataError
 
+    /**
+     * code tells clients apart the refusals they can help the user resolve.
+     */
     data class Forbidden(
         val message: String,
+        val code: String = "FORBIDDEN",
     ): DataError
 
     data class ForeignKeyViolation(

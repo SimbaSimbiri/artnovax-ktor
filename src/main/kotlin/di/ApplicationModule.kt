@@ -11,6 +11,11 @@ import com.simbiri.application.auth.RegisterUserUseCase
 import com.simbiri.application.auth.ValidateAccessTokenSessionUseCase
 import com.simbiri.application.account.*
 import com.simbiri.application.auth.CurrentPasswordVerifier
+import com.simbiri.application.auth.ConfirmEmailVerificationUseCase
+import com.simbiri.application.auth.EmailCodes
+import com.simbiri.application.auth.RequestPasswordResetUseCase
+import com.simbiri.application.auth.SendEmailVerificationUseCase
+import com.simbiri.application.auth.ResetPasswordUseCase
 import com.simbiri.application.community.*
 import com.simbiri.application.preferences.*
 import com.simbiri.application.progress.*
@@ -148,6 +153,11 @@ val applicationModule = module {
 
     // Account export and deletion
     singleOf(::CurrentPasswordVerifier)
+    singleOf(::EmailCodes)
+    singleOf(::SendEmailVerificationUseCase)
+    singleOf(::ConfirmEmailVerificationUseCase)
+    singleOf(::RequestPasswordResetUseCase)
+    singleOf(::ResetPasswordUseCase)
     singleOf(::ExportAccountUseCase)
     singleOf(::GetAccountDeletionPlanUseCase)
     singleOf(::DeleteAccountUseCase)

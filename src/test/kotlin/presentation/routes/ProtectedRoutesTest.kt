@@ -43,6 +43,8 @@ class ProtectedRoutesTest {
         Get to "/me/journey",
         Get to "/me/wellbeing-checks",
         Put to "/me/wellbeing-checks/$id",
+        Post to "/me/email-verification",
+        Post to "/me/email-verification/confirm",
         Get to "/me/export",
         Get to "/me/deletion",
         Post to "/me/deletion",

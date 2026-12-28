@@ -46,7 +46,7 @@ suspend fun RoutingContext.respondWithDataError(errorType: DataError) {
 
         is DataError.Forbidden -> respondWithClientError(
             status = HttpStatusCode.Forbidden,
-            code = "FORBIDDEN",
+            code = errorType.code,
             message = errorType.message,
         )
 

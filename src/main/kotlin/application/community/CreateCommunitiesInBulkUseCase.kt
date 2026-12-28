@@ -41,7 +41,7 @@ class CreateCommunitiesInBulkUseCase(
         communities.forEachIndexed { index, community ->
             CommunityAccessPolicy.validateCanCreate(actor, community.ownerId)?.let { error ->
                 return ResultType.Failure(
-                    DataError.Forbidden(
+                    error.copy(
                         message = "Bulk community creation failed at index=$index. ${error.message}"
                     )
                 )

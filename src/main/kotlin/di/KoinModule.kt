@@ -6,7 +6,13 @@ import com.simbiri.data.database.DatabaseHealthCheck
 import com.simbiri.domain.health.DatabaseHealth
 import com.simbiri.data.repository.AccessTokenSessionCommandRepoImpl
 import com.simbiri.data.repository.AccessTokenSessionRepoImpl
+import com.simbiri.data.email.ResendEmailSender
+import com.simbiri.data.email.ResendSettings
+import com.simbiri.data.email.UnconfiguredEmailSender
 import com.simbiri.data.repository.AccountRepoImpl
+import com.simbiri.data.repository.EmailCodeRepoImpl
+import com.simbiri.domain.email.EmailSender
+import com.simbiri.domain.repository.EmailCodeRepository
 import com.simbiri.data.repository.CommunityRepoImpl
 import com.simbiri.domain.repository.AccountRepository
 import com.simbiri.data.repository.TherapyContentRepoImpl
@@ -92,6 +98,13 @@ val dataModule = module {
 
     // account export and deletion
     singleOf(::AccountRepoImpl).bind<AccountRepository>()
+
+    // emailed codes
+    singleOf(::EmailCodeRepoImpl).bind<EmailCodeRepository>()
+    single<EmailSender> {
+        ResendSettings.fromEnvironment()?.let { settings -> ResendEmailSender(settings) }
+            ?: UnconfiguredEmailSender
+    }
 
     // community repo
     singleOf(::CommunityRepoImpl).bind<CommunityRepository>()

@@ -10,6 +10,10 @@ import com.simbiri.application.recommendation.GetRecommendationsUseCase
 import com.simbiri.application.therapy.session.CreateNextTherapyVersionUseCase
 import com.simbiri.application.user.AssignUserTypeUseCase
 import com.simbiri.application.auth.AuthenticateUserUseCase
+import com.simbiri.application.auth.ConfirmEmailVerificationUseCase
+import com.simbiri.application.auth.RequestPasswordResetUseCase
+import com.simbiri.application.auth.SendEmailVerificationUseCase
+import com.simbiri.application.auth.ResetPasswordUseCase
 import com.simbiri.application.auth.ChangeCurrentUserPasswordUseCase
 import com.simbiri.application.auth.LogoutAllDevicesUseCase
 import com.simbiri.application.auth.LogoutCurrentDeviceUseCase
@@ -85,6 +89,12 @@ fun Application.configureRouting() {
 
     val databaseHealth: DatabaseHealth by inject()
 
+    // Password reset and email verification
+    val sendEmailVerificationUseCase: SendEmailVerificationUseCase by inject()
+    val confirmEmailVerificationUseCase: ConfirmEmailVerificationUseCase by inject()
+    val requestPasswordResetUseCase: RequestPasswordResetUseCase by inject()
+    val resetPasswordUseCase: ResetPasswordUseCase by inject()
+
     // Therapy progress
     val syncTherapyRunUseCase: SyncTherapyRunUseCase by inject()
     val getTherapyRunsUseCase: GetTherapyRunsUseCase by inject()
@@ -148,7 +158,14 @@ fun Application.configureRouting() {
             authenticationRoutes(authenticateUserUseCase = authenticateUserUseCase)
             refreshAuthenticationRoutes (refreshAccessTokenUseCase = refreshAccessTokenUseCase)
             logoutAuthenticationRoutes(logoutCurrentDeviceUseCase =logoutCurrentDeviceUseCase,)
-            registrationRoutes(registerUserUseCase = registerUserUseCase)
+            registrationRoutes(
+                registerUserUseCase = registerUserUseCase,
+                sendEmailVerificationUseCase = sendEmailVerificationUseCase,
+            )
+            passwordResetRoutes(
+                requestPasswordResetUseCase = requestPasswordResetUseCase,
+                resetPasswordUseCase = resetPasswordUseCase,
+            )
         }
 
         // Signed-in viewers may see more, such as social links
@@ -220,6 +237,11 @@ fun Application.configureRouting() {
                     getJourneySummaryUseCase = getJourneySummaryUseCase,
                     recordWellbeingCheckUseCase = recordWellbeingCheckUseCase,
                     getWellbeingChecksUseCase = getWellbeingChecksUseCase,
+                )
+
+                emailVerificationRoutes(
+                    sendEmailVerificationUseCase = sendEmailVerificationUseCase,
+                    confirmEmailVerificationUseCase = confirmEmailVerificationUseCase,
                 )
 
                 accountRoutes(

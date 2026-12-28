@@ -37,6 +37,7 @@ object UserTable : UUIDTable("users") {
     // Auditing
     val createdAt = timestamp("created_at")
     val updatedAt = timestamp("updated_at")
+    val emailVerifiedAt = timestamp("email_verified_at").nullable()
 
     init {
         /*

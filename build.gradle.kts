@@ -82,8 +82,13 @@ val integrationTest = tasks.register<Test>("integrationTest") {
      */
     outputs.upToDateWhen { false }
 
-    // Every test class starts its own database, so classes can run side by side.
-    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3)
+    /*
+     * Every test class starts its own database, so classes can run side by
+     * side. On Windows, several processes connecting to Docker at once make
+     * Testcontainers fail at random.
+     */
+    val isWindows = System.getProperty("os.name").startsWith("Windows")
+    maxParallelForks = if (isWindows) 1 else (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3)
 }
 
 tasks.register("fullTest") {

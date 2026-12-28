@@ -425,6 +425,11 @@ private class UserRepositoryFake(
         type: UserType,
     ): ResultType<Unit, DataError> = error("Not used by this test.")
 
+    override suspend fun markEmailVerified(
+        userId: UserId,
+        verifiedAt: java.time.Instant,
+    ): ResultType<Unit, DataError> = error("Not used by this test.")
+
     override suspend fun getUsers(
         userType: UserType?,
         onlyPublic: Boolean,

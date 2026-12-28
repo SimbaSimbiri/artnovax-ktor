@@ -4,7 +4,9 @@ import com.simbiri.di.applicationModule
 import com.simbiri.domain.repository.AccessTokenSessionCommandRepository
 import com.simbiri.domain.repository.AccessTokenSessionRepository
 import com.simbiri.domain.health.DatabaseHealth
+import com.simbiri.domain.email.EmailSender
 import com.simbiri.domain.repository.AccountRepository
+import com.simbiri.domain.repository.EmailCodeRepository
 import com.simbiri.domain.repository.AuthenticationCredentialMutationRepository
 import com.simbiri.domain.repository.AuthenticationCredentialRepository
 import com.simbiri.domain.repository.CommunityRepository
@@ -73,6 +75,8 @@ private val stubInfrastructureModule = module {
     single { unusedStub<UserRepository>() }
     single { unusedStub<CommunityRepository>() }
     single { unusedStub<AccountRepository>() }
+    single { unusedStub<EmailCodeRepository>() }
+    single { unusedStub<EmailSender>() }
     single { unusedStub<DatabaseHealth>() }
     single { unusedStub<UserRegistrationRepository>() }
     single { unusedStub<AuthenticationCredentialRepository>() }

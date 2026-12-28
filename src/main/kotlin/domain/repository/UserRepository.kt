@@ -1,6 +1,7 @@
 package com.simbiri.domain.repository
 
 import com.simbiri.domain.model.common.Page
+import com.simbiri.domain.model.common.Timestamp
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.user.User
 import com.simbiri.domain.model.user.UserType
@@ -73,6 +74,14 @@ interface UserRepository {
     suspend fun updateUserType(
         userId: UserId,
         type: UserType,
+    ): ResultType<Unit, DataError>
+
+    /**
+     * Keeps the time of an earlier verification.
+     */
+    suspend fun markEmailVerified(
+        userId: UserId,
+        verifiedAt: Timestamp,
     ): ResultType<Unit, DataError>
 
     /**

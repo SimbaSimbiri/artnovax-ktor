@@ -1,6 +1,8 @@
 package com.simbiri.data.repository
 
 import com.simbiri.data.database.entity.auth.AuthenticationCredentialTable
+import com.simbiri.data.database.entity.auth.EmailVerificationCodeTable
+import com.simbiri.data.database.entity.auth.PasswordResetCodeTable
 import com.simbiri.data.database.entity.auth.RefreshSessionTable
 import com.simbiri.data.database.entity.community.CommunityJoinRequestTable
 import com.simbiri.data.database.entity.community.CommunityMemberTable
@@ -76,6 +78,8 @@ class AccountRepoImpl(
         UserConsentTable.deleteWhere { UserConsentTable.userId eq id }
         UserAvoidedContentTable.deleteWhere { UserAvoidedContentTable.userId eq id }
         RefreshSessionTable.deleteWhere { RefreshSessionTable.userId eq id }
+        PasswordResetCodeTable.deleteWhere { PasswordResetCodeTable.userId eq id }
+        EmailVerificationCodeTable.deleteWhere { EmailVerificationCodeTable.userId eq id }
         AuthenticationCredentialTable.deleteWhere { AuthenticationCredentialTable.userId eq id }
 
         if (plan.authoredContentCount == 0) {
@@ -189,6 +193,7 @@ class AccountRepoImpl(
             row[profileUrl] = null
             row[backgroundUrl] = null
             row[userType] = UserType.REGULAR.code
+            row[emailVerifiedAt] = null
             row[emailOptIn] = false
             row[isPrivate] = true
             row[isAnonymous] = true

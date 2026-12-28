@@ -55,6 +55,25 @@ class CommunityAuthorizationIntegrationTest : ApiPostgresTest() {
     }
 
     @Test
+    fun `creating and joining need a verified email`() = api {
+        val unverified = insertUser(isEmailVerified = false)
+        val open = createCommunity()
+
+        listOf(
+            Triple(HttpMethod.Post, "/communities", body()),
+            Triple(HttpMethod.Post, "/communities/bulk", "[${body()}]"),
+            Triple(HttpMethod.Post, "$open/join-requests", null),
+            Triple(HttpMethod.Post, "$open/members", """{"userId":"$unverified","commParticipantRole":"MEMBER"}"""),
+        ).forEach { (method, path, json) ->
+            assertTrue("EMAIL_NOT_VERIFIED" in expect(HttpStatusCode.Forbidden, method, path, unverified, json), path)
+        }
+
+        expect(HttpStatusCode.OK, HttpMethod.Get, open, unverified)
+        expect(HttpStatusCode.OK, HttpMethod.Get, "/me/recommendations", unverified)
+        expect(HttpStatusCode.OK, HttpMethod.Get, "/me/journey", unverified)
+    }
+
+    @Test
     fun `outsiders can read but not change a community`() = api {
         val path = createCommunity()
 

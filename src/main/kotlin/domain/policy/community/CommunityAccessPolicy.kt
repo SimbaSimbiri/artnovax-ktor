@@ -13,6 +13,9 @@ import com.simbiri.domain.util.DataError
  *
  * The actor is an already-authenticated, persisted User. Community
  * administrators may perform every operation.
+ *
+ * Creating and joining communities requires a verified email address, because
+ * that is where throwaway accounts could bother other people.
  */
 object CommunityAccessPolicy {
 
@@ -24,6 +27,7 @@ object CommunityAccessPolicy {
         ownerId: UserId,
     ): DataError.Forbidden? {
         validateActiveActor(actor)?.let { return it }
+        validateVerifiedEmail(actor)?.let { return it }
 
         return if (actor.canManageAnyCommunity || actor.id == ownerId) {
             null
@@ -67,6 +71,10 @@ object CommunityAccessPolicy {
 
         if (assignment.role != CommunityParticipantRole.MEMBER) {
             return forbidden("Only the community owner may assign the ${assignment.role} role.")
+        }
+
+        if (assignment.userId == actor.id) {
+            validateVerifiedEmail(actor)?.let { return it }
         }
 
         val isJoiningOpenCommunity = assignment.userId == actor.id &&
@@ -115,7 +123,7 @@ object CommunityAccessPolicy {
         community: Community,
         actorRole: CommunityParticipantRole?,
     ): DataError? =
-        validateActiveActor(actor) ?: when {
+        validateActiveActor(actor) ?: validateVerifiedEmail(actor) ?: when {
             actorRole != null || actor.id == community.ownerId ->
                 DataError.Conflict("The user is already a member of this community.")
 
@@ -152,6 +160,18 @@ object CommunityAccessPolicy {
             null
         } else {
             forbidden("An active user account is required.")
+        }
+
+    private fun validateVerifiedEmail(
+        actor: User,
+    ): DataError.Forbidden? =
+        if (actor.isEmailVerified) {
+            null
+        } else {
+            DataError.Forbidden(
+                message = "Confirm your email address before creating or joining communities.",
+                code = "EMAIL_NOT_VERIFIED",
+            )
         }
 
     private fun forbidden(

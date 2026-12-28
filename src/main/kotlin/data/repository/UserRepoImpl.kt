@@ -401,6 +401,21 @@ class UserRepoImpl(
             )
         }
 
+    override suspend fun markEmailVerified(
+        userId: UserId,
+        verifiedAt: Instant,
+    ): ResultType<Unit, DataError> =
+        try {
+            db.dbQuery {
+                UserTable.update({ (UserTable.id eq userId.value) and UserTable.emailVerifiedAt.isNull() }) { row ->
+                    row[emailVerifiedAt] = verifiedAt
+                }
+            }
+            ResultType.Success(Unit)
+        } catch (e: Exception) {
+            ResultType.Failure(databaseError("markEmailVerified", e, details = "userId=${userId.value}"))
+        }
+
     override suspend fun createUsers(
         users: List<User>,
     ): ResultType<Unit, DataError> {
