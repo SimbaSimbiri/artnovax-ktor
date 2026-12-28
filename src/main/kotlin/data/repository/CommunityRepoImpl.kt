@@ -18,6 +18,7 @@ import com.simbiri.data.repository.util.duplicateResourceError
 import com.simbiri.data.repository.util.foreignKeyError
 import com.simbiri.data.repository.util.validationError
 import com.simbiri.domain.model.common.CommunityId
+import com.simbiri.domain.model.common.Page
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.community.Community
 import com.simbiri.domain.model.community.CommunityJoinRequest
@@ -38,6 +39,7 @@ import org.jetbrains.exposed.sql.andWhere
 import org.jetbrains.exposed.sql.deleteWhere
 import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.insertIgnore
+import org.jetbrains.exposed.sql.SortOrder
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.update
 import java.time.Instant
@@ -357,6 +359,7 @@ class CommunityRepoImpl(
     override suspend fun getCommunities(
         approved: Boolean?,
         ownerId: UserId?,
+        page: Page,
     ): ResultType<List<Community>, DataError> {
         val operation = "getCommunities"
 
@@ -377,6 +380,8 @@ class CommunityRepoImpl(
                 }
 
                 val entities = query
+                    .orderBy(CommunityTable.createdAt to SortOrder.ASC, CommunityTable.id to SortOrder.ASC)
+                    .limit(page.limit, page.offset)
                     .toList()
                     .map(ResultRow::toCommunityEntity)
 
@@ -667,6 +672,7 @@ class CommunityRepoImpl(
 
     override suspend fun getMembers(
         communityId: CommunityId,
+        page: Page,
     ): ResultType<List<CommunityMember>, DataError> {
         val operation = "getMembers"
         val communityUuid = communityId.value
@@ -682,6 +688,11 @@ class CommunityRepoImpl(
                     .where {
                         CommunityMemberTable.communityId eq communityUuid
                     }
+                    .orderBy(
+                        CommunityMemberTable.joinedAt to SortOrder.ASC,
+                        CommunityMemberTable.userId to SortOrder.ASC,
+                    )
+                    .limit(page.limit, page.offset)
                     .map { row ->
                         row
                             .toCommunityMemberEntity()

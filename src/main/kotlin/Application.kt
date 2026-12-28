@@ -3,6 +3,7 @@ package com.simbiri
 import com.simbiri.presentation.config.configureAuthentication
 import com.simbiri.presentation.config.configureKoin
 import com.simbiri.presentation.config.configureLogging
+import com.simbiri.presentation.config.configureRateLimiting
 import com.simbiri.presentation.config.configureRefreshSessionCleanup
 import com.simbiri.presentation.config.configureRouting
 import com.simbiri.presentation.config.configureSerialization
@@ -20,6 +21,7 @@ fun Application.module() {
     configureRefreshSessionCleanup()
     configureSerialization()
     configureAuthentication()
+    configureRateLimiting()
     configureRouting()
     configureValidation()
     configureStatusPages()

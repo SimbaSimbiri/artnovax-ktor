@@ -2,6 +2,8 @@ package com.simbiri.di
 
 
 import com.simbiri.data.database.DatabaseFactory
+import com.simbiri.data.database.DatabaseHealthCheck
+import com.simbiri.domain.health.DatabaseHealth
 import com.simbiri.data.repository.AccessTokenSessionCommandRepoImpl
 import com.simbiri.data.repository.AccessTokenSessionRepoImpl
 import com.simbiri.data.repository.AccountRepoImpl
@@ -55,6 +57,8 @@ import software.amazon.awssdk.services.s3.S3Client
 val dataModule = module {
     // our single rds db instance
     single<Database> { DatabaseFactory.create() }
+
+    singleOf(::DatabaseHealthCheck).bind<DatabaseHealth>()
 
     // our user repositories
     singleOf(::UserRepoImpl).bind<UserRepository>()

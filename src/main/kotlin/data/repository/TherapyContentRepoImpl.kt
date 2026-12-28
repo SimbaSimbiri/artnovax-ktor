@@ -33,6 +33,7 @@ class TherapyContentRepoImpl(
         goal: TherapyGoal?,
         intensity: TherapyIntensity?,
         locale: String?,
+        page: Page?,
     ): ResultType<List<TherapySession>, DataError> {
         val operation = "getTherapySessions"
 
@@ -55,6 +56,7 @@ class TherapyContentRepoImpl(
                     goal = goal,
                     intensity = intensity,
                     locale = locale,
+                    page = page,
                 )
             }
 

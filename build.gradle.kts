@@ -22,6 +22,8 @@ dependencies {
     implementation(libs.ktor.server.netty)
     implementation(libs.ktor.server.content.negotiation)
     implementation(libs.ktor.server.call.logging)
+    implementation(libs.ktor.server.rate.limit)
+    implementation(libs.ktor.server.swagger)
 
     // auth
     implementation(libs.ktor.server.auth)
@@ -79,6 +81,9 @@ val integrationTest = tasks.register<Test>("integrationTest") {
      * them every time this task is explicitly requested.
      */
     outputs.upToDateWhen { false }
+
+    // Every test class starts its own database, so classes can run side by side.
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3)
 }
 
 tasks.register("fullTest") {

@@ -1,6 +1,8 @@
 package com.simbiri.presentation.config
 
 import com.simbiri.application.account.*
+import com.simbiri.domain.health.DatabaseHealth
+import io.ktor.server.plugins.ratelimit.rateLimit
 import com.simbiri.application.community.joinrequest.*
 import com.simbiri.application.preferences.*
 import com.simbiri.application.progress.*
@@ -81,6 +83,8 @@ fun Application.configureRouting() {
     val approveCommunityJoinRequestUseCase: ApproveCommunityJoinRequestUseCase by inject()
     val removeCommunityJoinRequestUseCase: RemoveCommunityJoinRequestUseCase by inject()
 
+    val databaseHealth: DatabaseHealth by inject()
+
     // Therapy progress
     val syncTherapyRunUseCase: SyncTherapyRunUseCase by inject()
     val getTherapyRunsUseCase: GetTherapyRunsUseCase by inject()
@@ -137,11 +141,15 @@ fun Application.configureRouting() {
 
     routing {
         root()
+        healthRoutes(databaseHealth = databaseHealth)
+        documentationRoutes()
 
-        authenticationRoutes(authenticateUserUseCase = authenticateUserUseCase)
-        refreshAuthenticationRoutes (refreshAccessTokenUseCase = refreshAccessTokenUseCase)
-        logoutAuthenticationRoutes(logoutCurrentDeviceUseCase =logoutCurrentDeviceUseCase,)
-        registrationRoutes(registerUserUseCase = registerUserUseCase)
+        rateLimit(AUTHENTICATION_RATE_LIMIT) {
+            authenticationRoutes(authenticateUserUseCase = authenticateUserUseCase)
+            refreshAuthenticationRoutes (refreshAccessTokenUseCase = refreshAccessTokenUseCase)
+            logoutAuthenticationRoutes(logoutCurrentDeviceUseCase =logoutCurrentDeviceUseCase,)
+            registrationRoutes(registerUserUseCase = registerUserUseCase)
+        }
 
         // Signed-in viewers may see more, such as social links
         authenticate(JWT_AUTH_PROVIDER, optional = true) {
@@ -170,100 +178,102 @@ fun Application.configureRouting() {
         )
 
         authenticate(JWT_AUTH_PROVIDER) {
-            currentUserRoutes(
-                getCurrentUserUseCase = getCurrentUserUseCase,
-                updateCurrentUserProfileUseCase = updateCurrentUserProfileUseCase
-            )
+            rateLimit(USER_RATE_LIMIT) {
+                currentUserRoutes(
+                    getCurrentUserUseCase = getCurrentUserUseCase,
+                    updateCurrentUserProfileUseCase = updateCurrentUserProfileUseCase
+                )
 
-            currentUserPasswordRoutes(
-                changeCurrentUserPasswordUseCase = changeCurrentUserPasswordUseCase,
-            )
+                currentUserPasswordRoutes(
+                    changeCurrentUserPasswordUseCase = changeCurrentUserPasswordUseCase,
+                )
 
-            currentUserSessionRoutes(
-                logoutAllDevicesUseCase = logoutAllDevicesUseCase,
-            )
+                currentUserSessionRoutes(
+                    logoutAllDevicesUseCase = logoutAllDevicesUseCase,
+                )
 
-            communityMutationRoutes(
-                createCommunityUseCase = createCommunityUseCase,
-                createCommunitiesInBulkUseCase = createCommunitiesInBulkUseCase,
-                updateCommunityUseCase = updateCommunityUseCase,
-                deleteCommunityUseCase = deleteCommunityUseCase,
-            )
-            communityMemberMutationRoutes(
-                addCommunityMemberUseCase = addCommunityMemberUseCase,
-                addCommunityMembersInBulkUseCase = addCommunityMembersInBulkUseCase,
-                updateCommunityMemberRoleUseCase = updateCommunityMemberRoleUseCase,
-                removeCommunityMemberUseCase = removeCommunityMemberUseCase,
-            )
+                communityMutationRoutes(
+                    createCommunityUseCase = createCommunityUseCase,
+                    createCommunitiesInBulkUseCase = createCommunitiesInBulkUseCase,
+                    updateCommunityUseCase = updateCommunityUseCase,
+                    deleteCommunityUseCase = deleteCommunityUseCase,
+                )
+                communityMemberMutationRoutes(
+                    addCommunityMemberUseCase = addCommunityMemberUseCase,
+                    addCommunityMembersInBulkUseCase = addCommunityMembersInBulkUseCase,
+                    updateCommunityMemberRoleUseCase = updateCommunityMemberRoleUseCase,
+                    removeCommunityMemberUseCase = removeCommunityMemberUseCase,
+                )
 
-            communityJoinRequestRoutes(
-                requestToJoinCommunityUseCase = requestToJoinCommunityUseCase,
-                getCommunityJoinRequestsUseCase = getCommunityJoinRequestsUseCase,
-                approveCommunityJoinRequestUseCase = approveCommunityJoinRequestUseCase,
-                removeCommunityJoinRequestUseCase = removeCommunityJoinRequestUseCase,
-            )
+                communityJoinRequestRoutes(
+                    requestToJoinCommunityUseCase = requestToJoinCommunityUseCase,
+                    getCommunityJoinRequestsUseCase = getCommunityJoinRequestsUseCase,
+                    approveCommunityJoinRequestUseCase = approveCommunityJoinRequestUseCase,
+                    removeCommunityJoinRequestUseCase = removeCommunityJoinRequestUseCase,
+                )
 
-            therapyProgressRoutes(
-                syncTherapyRunUseCase = syncTherapyRunUseCase,
-                getTherapyRunsUseCase = getTherapyRunsUseCase,
-                getTherapyRunUseCase = getTherapyRunUseCase,
-                deleteTherapyRunUseCase = deleteTherapyRunUseCase,
-                getJourneySummaryUseCase = getJourneySummaryUseCase,
-                recordWellbeingCheckUseCase = recordWellbeingCheckUseCase,
-                getWellbeingChecksUseCase = getWellbeingChecksUseCase,
-            )
+                therapyProgressRoutes(
+                    syncTherapyRunUseCase = syncTherapyRunUseCase,
+                    getTherapyRunsUseCase = getTherapyRunsUseCase,
+                    getTherapyRunUseCase = getTherapyRunUseCase,
+                    deleteTherapyRunUseCase = deleteTherapyRunUseCase,
+                    getJourneySummaryUseCase = getJourneySummaryUseCase,
+                    recordWellbeingCheckUseCase = recordWellbeingCheckUseCase,
+                    getWellbeingChecksUseCase = getWellbeingChecksUseCase,
+                )
 
-            accountRoutes(
-                exportAccountUseCase = exportAccountUseCase,
-                getAccountDeletionPlanUseCase = getAccountDeletionPlanUseCase,
-                deleteAccountUseCase = deleteAccountUseCase,
-            )
+                accountRoutes(
+                    exportAccountUseCase = exportAccountUseCase,
+                    getAccountDeletionPlanUseCase = getAccountDeletionPlanUseCase,
+                    deleteAccountUseCase = deleteAccountUseCase,
+                )
 
-            userPreferencesRoutes(
-                getConsentsUseCase = getConsentsUseCase,
-                decideConsentUseCase = decideConsentUseCase,
-                getAvoidedContentUseCase = getAvoidedContentUseCase,
-                updateAvoidedContentUseCase = updateAvoidedContentUseCase,
-            )
+                userPreferencesRoutes(
+                    getConsentsUseCase = getConsentsUseCase,
+                    decideConsentUseCase = decideConsentUseCase,
+                    getAvoidedContentUseCase = getAvoidedContentUseCase,
+                    updateAvoidedContentUseCase = updateAvoidedContentUseCase,
+                )
 
-            recommendationRoutes(
-                getRecommendationsUseCase = getRecommendationsUseCase,
-            )
+                recommendationRoutes(
+                    getRecommendationsUseCase = getRecommendationsUseCase,
+                )
 
-            managedUserRoutes(
-                assignUserTypeUseCase = assignUserTypeUseCase,
-            )
+                managedUserRoutes(
+                    assignUserTypeUseCase = assignUserTypeUseCase,
+                )
 
-            managedTherapyRoutes(
-                getManagedTherapySessionsUseCase = getManagedTherapySessionsUseCase,
-                getManagedTherapySessionByIdUseCase = getManagedTherapySessionByIdUseCase,
-                getLatestManagedTherapySessionVersionUseCase = getLatestManagedTherapySessionVersionUseCase,
-            )
-            managedTherapyMutationRoutes(
-                createTherapyDraftUseCase = createTherapyDraftUseCase,
-                updateTherapyDraftUseCase = updateTherapyDraftUseCase,
-                deleteTherapyDraftUseCase = deleteTherapyDraftUseCase,
-                createNextTherapyVersionUseCase = createNextTherapyVersionUseCase,
-            )
-            managedTherapyModuleRoutes(
-                addTherapyModuleUseCase = addTherapyModuleUseCase,
-                updateTherapyModuleUseCase = updateTherapyModuleUseCase,
-                reorderTherapyModulesUseCase = reorderTherapyModulesUseCase,
-                removeTherapyModuleUseCase = removeTherapyModuleUseCase,
-            )
-            managedTherapyLifecycleRoutes(
-                submitTherapyContentForReviewUseCase = submitTherapyContentForReviewUseCase,
-                returnTherapyContentToDraftUseCase = returnTherapyContentToDraftUseCase,
-                publishTherapyContentUseCase = publishTherapyContentUseCase,
-                archiveTherapyContentUseCase = archiveTherapyContentUseCase,
-            )
-            managedTherapyAssetUploadRoutes(
-                requestTherapyAssetUploadUseCase = requestTherapyAssetUploadUseCase,
-                confirmTherapyAssetUploadUseCase = confirmTherapyAssetUploadUseCase,
-            )
-            managedTherapyAssetRoutes(
-                getManagedTherapyAssetDownloadUseCase = getManagedTherapyAssetDownloadUseCase,
-            )
+                managedTherapyRoutes(
+                    getManagedTherapySessionsUseCase = getManagedTherapySessionsUseCase,
+                    getManagedTherapySessionByIdUseCase = getManagedTherapySessionByIdUseCase,
+                    getLatestManagedTherapySessionVersionUseCase = getLatestManagedTherapySessionVersionUseCase,
+                )
+                managedTherapyMutationRoutes(
+                    createTherapyDraftUseCase = createTherapyDraftUseCase,
+                    updateTherapyDraftUseCase = updateTherapyDraftUseCase,
+                    deleteTherapyDraftUseCase = deleteTherapyDraftUseCase,
+                    createNextTherapyVersionUseCase = createNextTherapyVersionUseCase,
+                )
+                managedTherapyModuleRoutes(
+                    addTherapyModuleUseCase = addTherapyModuleUseCase,
+                    updateTherapyModuleUseCase = updateTherapyModuleUseCase,
+                    reorderTherapyModulesUseCase = reorderTherapyModulesUseCase,
+                    removeTherapyModuleUseCase = removeTherapyModuleUseCase,
+                )
+                managedTherapyLifecycleRoutes(
+                    submitTherapyContentForReviewUseCase = submitTherapyContentForReviewUseCase,
+                    returnTherapyContentToDraftUseCase = returnTherapyContentToDraftUseCase,
+                    publishTherapyContentUseCase = publishTherapyContentUseCase,
+                    archiveTherapyContentUseCase = archiveTherapyContentUseCase,
+                )
+                managedTherapyAssetUploadRoutes(
+                    requestTherapyAssetUploadUseCase = requestTherapyAssetUploadUseCase,
+                    confirmTherapyAssetUploadUseCase = confirmTherapyAssetUploadUseCase,
+                )
+                managedTherapyAssetRoutes(
+                    getManagedTherapyAssetDownloadUseCase = getManagedTherapyAssetDownloadUseCase,
+                )
+            }
         }
     }
 }

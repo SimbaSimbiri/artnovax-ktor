@@ -5,6 +5,7 @@ import com.simbiri.domain.model.auth.AuthenticationCredential
 import com.simbiri.domain.model.auth.PasswordChangeError
 import com.simbiri.domain.model.auth.PasswordHashAlgorithm
 import com.simbiri.domain.model.common.Timestamp
+import com.simbiri.domain.model.common.Page
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.user.User
 import com.simbiri.domain.model.user.UserType
@@ -426,6 +427,8 @@ private class UserRepositoryFake(
 
     override suspend fun getUsers(
         userType: UserType?,
+        onlyPublic: Boolean,
+        page: Page?,
     ): ResultType<List<User>, DataError> = error(
         "getUsers is not used by " + "ChangeCurrentUserPasswordUseCaseTest."
     )

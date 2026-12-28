@@ -13,6 +13,16 @@ import kotlinx.coroutines.CancellationException
 fun Application.configureStatusPages() {
     // this will work hand in hand to deal with incoming invalid json requests to the database
     install(StatusPages) {
+        status(HttpStatusCode.TooManyRequests) { call, status ->
+            call.respond(
+                status = status,
+                message = mapOf(
+                    "error" to "TOO_MANY_REQUESTS",
+                    "message" to "Too many requests. Try again after the time in the Retry-After header.",
+                ),
+            )
+        }
+
         exception<RequestValidationException> { call, cause ->
             call.respond(message = cause.reasons.joinToString(), status = HttpStatusCode.BadRequest)
         }

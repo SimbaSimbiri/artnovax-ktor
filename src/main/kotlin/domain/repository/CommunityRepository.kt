@@ -1,6 +1,7 @@
 package com.simbiri.domain.repository
 
 import com.simbiri.domain.model.common.CommunityId
+import com.simbiri.domain.model.common.Page
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.community.Community
 import com.simbiri.domain.model.community.CommunityJoinRequest
@@ -24,6 +25,7 @@ interface CommunityRepository {
     suspend fun getCommunities(
         approved: Boolean? = null,
         ownerId: UserId? = null,
+        page: Page,
     ): ResultType<List<Community>, DataError>
 
     suspend fun getCommunityById(
@@ -50,6 +52,7 @@ interface CommunityRepository {
 
     suspend fun getMembers(
         communityId: CommunityId,
+        page: Page,
     ): ResultType<List<CommunityMember>, DataError>
 
     /**

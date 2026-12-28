@@ -5,6 +5,7 @@ import com.simbiri.data.mapper.therapy.toDomain
 import com.simbiri.data.mapper.therapy.toTherapyAssetEntity
 import com.simbiri.data.mapper.therapy.toTherapyModuleEntity
 import com.simbiri.data.mapper.therapy.toTherapySessionEntity
+import com.simbiri.domain.model.common.Page
 import com.simbiri.domain.model.therapy.*
 import org.jetbrains.exposed.dao.id.EntityID
 import org.jetbrains.exposed.sql.*
@@ -61,6 +62,7 @@ internal object TherapyContentAggregateReader {
         goal: TherapyGoal?,
         intensity: TherapyIntensity?,
         locale: String?,
+        page: Page?,
     ): List<TherapySession> {
         var query: Query = TherapySessionTable.selectAll()
 
@@ -111,9 +113,13 @@ internal object TherapyContentAggregateReader {
             }
         }
 
-        val entities = query.orderBy(
-                TherapySessionTable.updatedAt to SortOrder.DESC
-            ).map(ResultRow::toTherapySessionEntity)
+        query.orderBy(
+            TherapySessionTable.updatedAt to SortOrder.DESC,
+            TherapySessionTable.id to SortOrder.ASC,
+        )
+        page?.let { query.limit(it.limit, it.offset) }
+
+        val entities = query.map(ResultRow::toTherapySessionEntity)
 
         return hydrate(entities)
     }

@@ -1,6 +1,7 @@
 package com.simbiri.application.therapy.query
 
 import com.simbiri.application.therapy.context.TherapyContentContextLoader
+import com.simbiri.domain.model.common.Page
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.therapy.TherapySession
 import com.simbiri.domain.policy.therapy.TherapyContentAccessPolicy
@@ -22,8 +23,8 @@ class GetManagedTherapySessionsUseCase(
 
     suspend operator fun invoke(
         actorId: UserId,
-        filters: ManagedTherapyContentFilters =
-            ManagedTherapyContentFilters(),
+        filters: ManagedTherapyContentFilters,
+        page: Page,
     ): ResultType<List<TherapySession>, DataError> {
         val actor =
             when (
@@ -79,6 +80,7 @@ class GetManagedTherapySessionsUseCase(
                 goal = filters.goal,
                 intensity = filters.intensity,
                 locale = filters.locale,
+                page = page,
             )
     }
 }

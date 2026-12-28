@@ -6,6 +6,7 @@ import com.simbiri.application.community.member.GetCommunityMembersUseCase
 import com.simbiri.application.community.member.RemoveCommunityMemberUseCase
 import com.simbiri.application.community.member.UpdateCommunityMemberRoleUseCase
 import com.simbiri.domain.model.community.CommunityMemberAssignment
+import com.simbiri.domain.model.common.Page
 import com.simbiri.domain.util.ResultType
 import com.simbiri.domain.util.onFailure
 import com.simbiri.domain.util.onSuccess
@@ -52,7 +53,15 @@ fun Route.communityMemberRoutes(
             }
         }
 
-        getCommunityMembersUseCase(communityId)
+        val page = when (val parsed = Page.ofOrFailure(path.parent.limit, path.parent.offset)) {
+            is ResultType.Success -> parsed.data
+            is ResultType.Failure -> {
+                respondWithDataError(parsed.error)
+                return@get
+            }
+        }
+
+        getCommunityMembersUseCase(communityId, page)
             .onSuccess { members ->
                 call.respond(
                     status = HttpStatusCode.OK,

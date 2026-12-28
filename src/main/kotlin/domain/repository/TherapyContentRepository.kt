@@ -1,5 +1,6 @@
 package com.simbiri.domain.repository
 
+import com.simbiri.domain.model.common.Page
 import com.simbiri.domain.model.common.TherapyModuleId
 import com.simbiri.domain.model.common.TherapySessionId
 import com.simbiri.domain.model.common.TherapySessionSeriesId
@@ -30,6 +31,7 @@ interface TherapyContentRepository {
         goal: TherapyGoal? = null,
         intensity: TherapyIntensity? = null,
         locale: String? = null,
+        page: Page? = null,
     ): ResultType<List<TherapySession>, DataError>
 
     /**

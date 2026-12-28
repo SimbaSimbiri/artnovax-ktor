@@ -1,5 +1,6 @@
 package com.simbiri.domain.repository
 
+import com.simbiri.domain.model.common.Page
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.user.User
 import com.simbiri.domain.model.user.UserType
@@ -22,9 +23,13 @@ interface UserRepository {
     /**
      * Retrieves all users, optionally filtered by user type. The list is
      * empty when none match.
+     *
+     * onlyPublic leaves out private and inactive users.
      */
     suspend fun getUsers(
         userType: UserType? = null,
+        onlyPublic: Boolean = false,
+        page: Page? = null,
     ): ResultType<List<User>, DataError>
 
     /**
