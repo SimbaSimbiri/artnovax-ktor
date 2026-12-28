@@ -3,6 +3,7 @@ package com.simbiri.support.routing
 import com.simbiri.di.applicationModule
 import com.simbiri.domain.repository.AccessTokenSessionCommandRepository
 import com.simbiri.domain.repository.AccessTokenSessionRepository
+import com.simbiri.domain.repository.AccountRepository
 import com.simbiri.domain.repository.AuthenticationCredentialMutationRepository
 import com.simbiri.domain.repository.AuthenticationCredentialRepository
 import com.simbiri.domain.repository.CommunityRepository
@@ -66,6 +67,7 @@ fun accessTokenFor(
 private val stubInfrastructureModule = module {
     single { unusedStub<UserRepository>() }
     single { unusedStub<CommunityRepository>() }
+    single { unusedStub<AccountRepository>() }
     single { unusedStub<UserRegistrationRepository>() }
     single { unusedStub<AuthenticationCredentialRepository>() }
     single { unusedStub<AuthenticationCredentialMutationRepository>() }

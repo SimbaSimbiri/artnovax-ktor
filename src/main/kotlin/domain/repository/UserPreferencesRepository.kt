@@ -17,6 +17,13 @@ interface UserPreferencesRepository {
     ): ResultType<Map<ConsentType, ConsentDecision>, DataError>
 
     /**
+     * Returns every decision, oldest first.
+     */
+    suspend fun getConsentHistory(
+        userId: UserId,
+    ): ResultType<List<ConsentDecision>, DataError>
+
+    /**
      * Adds a decision without removing earlier ones.
      */
     suspend fun recordConsent(

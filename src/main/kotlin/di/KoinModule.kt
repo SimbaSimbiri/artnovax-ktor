@@ -4,7 +4,9 @@ package com.simbiri.di
 import com.simbiri.data.database.DatabaseFactory
 import com.simbiri.data.repository.AccessTokenSessionCommandRepoImpl
 import com.simbiri.data.repository.AccessTokenSessionRepoImpl
+import com.simbiri.data.repository.AccountRepoImpl
 import com.simbiri.data.repository.CommunityRepoImpl
+import com.simbiri.domain.repository.AccountRepository
 import com.simbiri.data.repository.TherapyContentRepoImpl
 import com.simbiri.data.repository.UserPreferencesRepoImpl
 import com.simbiri.data.repository.UserRepoImpl
@@ -83,6 +85,9 @@ val dataModule = module {
     single { RefreshSessionRepoImpl( db = get(), clock = get(),) }
     single<RefreshSessionRepository> { get<RefreshSessionRepoImpl>() }
     single<RefreshSessionCleanupRepository> { get<RefreshSessionRepoImpl>() }
+
+    // account export and deletion
+    singleOf(::AccountRepoImpl).bind<AccountRepository>()
 
     // community repo
     singleOf(::CommunityRepoImpl).bind<CommunityRepository>()

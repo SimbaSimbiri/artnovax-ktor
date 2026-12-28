@@ -1,5 +1,6 @@
 package com.simbiri.presentation.config
 
+import com.simbiri.application.account.*
 import com.simbiri.application.community.joinrequest.*
 import com.simbiri.application.preferences.*
 import com.simbiri.application.progress.*
@@ -88,6 +89,11 @@ fun Application.configureRouting() {
     val getJourneySummaryUseCase: GetJourneySummaryUseCase by inject()
     val recordWellbeingCheckUseCase: RecordWellbeingCheckUseCase by inject()
     val getWellbeingChecksUseCase: GetWellbeingChecksUseCase by inject()
+
+    // Account export and deletion
+    val exportAccountUseCase: ExportAccountUseCase by inject()
+    val getAccountDeletionPlanUseCase: GetAccountDeletionPlanUseCase by inject()
+    val deleteAccountUseCase: DeleteAccountUseCase by inject()
 
     // Preferences and recommendations
     val getConsentsUseCase: GetConsentsUseCase by inject()
@@ -205,6 +211,12 @@ fun Application.configureRouting() {
                 getJourneySummaryUseCase = getJourneySummaryUseCase,
                 recordWellbeingCheckUseCase = recordWellbeingCheckUseCase,
                 getWellbeingChecksUseCase = getWellbeingChecksUseCase,
+            )
+
+            accountRoutes(
+                exportAccountUseCase = exportAccountUseCase,
+                getAccountDeletionPlanUseCase = getAccountDeletionPlanUseCase,
+                deleteAccountUseCase = deleteAccountUseCase,
             )
 
             userPreferencesRoutes(

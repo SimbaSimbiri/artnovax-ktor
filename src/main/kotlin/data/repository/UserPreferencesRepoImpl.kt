@@ -26,18 +26,14 @@ class UserPreferencesRepoImpl(
     override suspend fun getConsents(
         userId: UserId,
     ): ResultType<Map<ConsentType, ConsentDecision>, DataError> = query("getConsents", userId) {
-        // Later rows replace earlier ones, leaving the latest decision.
-        UserConsentTable.selectAll()
-            .where { UserConsentTable.userId eq userId.value }
-            .orderBy(UserConsentTable.id)
-            .map { row ->
-                ConsentDecision(
-                    type = ConsentType.valueOf(row[UserConsentTable.consentType]),
-                    isGranted = row[UserConsentTable.isGranted],
-                    decidedAt = row[UserConsentTable.decidedAt],
-                )
-            }
-            .associateBy { decision -> decision.type }
+        // Later decisions replace earlier ones, leaving the latest.
+        loadConsentHistory(userId).associateBy { decision -> decision.type }
+    }
+
+    override suspend fun getConsentHistory(
+        userId: UserId,
+    ): ResultType<List<ConsentDecision>, DataError> = query("getConsentHistory", userId) {
+        loadConsentHistory(userId)
     }
 
     override suspend fun recordConsent(
@@ -73,6 +69,20 @@ class UserPreferencesRepoImpl(
         }
         Unit
     }
+
+    private fun loadConsentHistory(
+        userId: UserId,
+    ): List<ConsentDecision> =
+        UserConsentTable.selectAll()
+            .where { UserConsentTable.userId eq userId.value }
+            .orderBy(UserConsentTable.id)
+            .map { row ->
+                ConsentDecision(
+                    type = ConsentType.valueOf(row[UserConsentTable.consentType]),
+                    isGranted = row[UserConsentTable.isGranted],
+                    decidedAt = row[UserConsentTable.decidedAt],
+                )
+            }
 
     private suspend fun <T> query(
         operation: String,
