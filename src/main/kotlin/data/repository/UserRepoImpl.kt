@@ -15,6 +15,7 @@ import com.simbiri.data.mapper.user.toUserEntity
 import com.simbiri.data.repository.util.databaseError
 import com.simbiri.data.repository.util.foreignKeyError
 import com.simbiri.data.repository.util.validationError
+import com.simbiri.domain.model.common.Page
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.social.SocialLink
 import com.simbiri.domain.model.user.User
@@ -147,20 +148,20 @@ class UserRepoImpl(
 
     override suspend fun getUsers(
         userType: UserType?,
+        onlyPublic: Boolean,
+        page: Page?,
     ): ResultType<List<User>, DataError> {
         val operation = "getUsers"
 
         return try {
             val users = db.dbQuery {
-                val query = if (userType == null) {
-                    UserTable.selectAll()
-                } else {
-                    UserTable
-                        .selectAll()
-                        .where {
-                            UserTable.userType eq userType.code
-                        }
+                val query = UserTable.selectAll()
+                userType?.let { type -> query.andWhere { UserTable.userType eq type.code } }
+                if (onlyPublic) {
+                    query.andWhere { (UserTable.isActive eq true) and (UserTable.isPrivate eq false) }
                 }
+                query.orderBy(UserTable.createdAt to SortOrder.ASC, UserTable.id to SortOrder.ASC)
+                page?.let { query.limit(it.limit, it.offset) }
 
                 val userEntities = query
                     .toList()

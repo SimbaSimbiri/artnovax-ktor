@@ -2,6 +2,7 @@ package com.simbiri.presentation.routes
 
 import com.simbiri.application.user.GetPublicUserByIdUseCase
 import com.simbiri.application.user.GetPublicUsersUseCase
+import com.simbiri.domain.model.common.Page
 import com.simbiri.domain.util.ResultType
 import com.simbiri.domain.util.onFailure
 import com.simbiri.domain.util.onSuccess
@@ -40,7 +41,15 @@ fun Route.userRoutes(
             }
         }
 
-        getPublicUsersUseCase(userType).onSuccess { users ->
+        val page = when (val parsed = Page.ofOrFailure(path.limit, path.offset)) {
+            is ResultType.Success -> parsed.data
+            is ResultType.Failure -> {
+                respondWithDataError(parsed.error)
+                return@get
+            }
+        }
+
+        getPublicUsersUseCase(userType, page).onSuccess { users ->
                 call.respond(
                     status = HttpStatusCode.OK,
                     message = users.toPublicProfileResponseDtos(

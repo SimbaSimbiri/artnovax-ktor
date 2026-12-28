@@ -2,6 +2,7 @@ package com.simbiri.presentation.routes
 
 import com.simbiri.application.therapy.query.GetPublishedTherapySessionByIdUseCase
 import com.simbiri.application.therapy.query.GetPublishedTherapySessionsUseCase
+import com.simbiri.domain.model.common.Page
 import com.simbiri.domain.util.ResultType
 import com.simbiri.domain.util.onFailure
 import com.simbiri.domain.util.onSuccess
@@ -48,7 +49,16 @@ fun Route.publishedTherapyRoutes(
                 }
             }
 
+        val page = when (val parsed = Page.ofOrFailure(path.limit, path.offset)) {
+            is ResultType.Success -> parsed.data
+            is ResultType.Failure -> {
+                respondWithDataError(parsed.error)
+                return@get
+            }
+        }
+
         getPublishedTherapySessionsUseCase(
+            page = page,
             goal = filters.goal,
             intensity = filters.intensity,
             locale = filters.locale,

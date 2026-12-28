@@ -7,6 +7,7 @@ import com.simbiri.application.community.DeleteCommunityUseCase
 import com.simbiri.application.community.GetCommunitiesUseCase
 import com.simbiri.application.community.GetCommunityByIdUseCase
 import com.simbiri.application.community.UpdateCommunityUseCase
+import com.simbiri.domain.model.common.Page
 import com.simbiri.domain.util.ResultType
 import com.simbiri.domain.util.onFailure
 import com.simbiri.domain.util.onSuccess
@@ -54,9 +55,18 @@ fun Route.communityRoutes(
             }
         }
 
+        val page = when (val parsed = Page.ofOrFailure(path.limit, path.offset)) {
+            is ResultType.Success -> parsed.data
+            is ResultType.Failure -> {
+                respondWithDataError(parsed.error)
+                return@get
+            }
+        }
+
         getCommunitiesUseCase(
             approved = path.approved,
             ownerId = ownerId,
+            page = page,
         )
             .onSuccess { communities ->
                 call.respond(

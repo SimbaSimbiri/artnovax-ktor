@@ -1,5 +1,6 @@
 package com.simbiri.presentation.routes.path
 
+import com.simbiri.domain.model.common.Page
 import io.ktor.resources.Resource
 
 /**
@@ -10,6 +11,8 @@ data class PublishedTherapyRoutesPath(
     val goal: String? = null,
     val intensity: String? = null,
     val locale: String? = null,
+    val limit: Int = Page.DEFAULT_LIMIT,
+    val offset: Long = 0,
 ) {
 
     /**

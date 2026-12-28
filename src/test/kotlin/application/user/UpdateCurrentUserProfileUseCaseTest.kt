@@ -1,5 +1,6 @@
 package com.simbiri.application.user
 
+import com.simbiri.domain.model.common.Page
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.user.CurrentUserProfileUpdate
 import com.simbiri.domain.model.user.User
@@ -227,6 +228,8 @@ private class CurrentUserRepositoryFake(
 
     override suspend fun getUsers(
         userType: UserType?,
+        onlyPublic: Boolean,
+        page: Page?,
     ): ResultType<List<User>, DataError> = error("Not used by this test.")
 
     override suspend fun getUserByEmailAddress(

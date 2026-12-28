@@ -3,6 +3,7 @@ package com.simbiri.support.routing
 import com.simbiri.di.applicationModule
 import com.simbiri.domain.repository.AccessTokenSessionCommandRepository
 import com.simbiri.domain.repository.AccessTokenSessionRepository
+import com.simbiri.domain.health.DatabaseHealth
 import com.simbiri.domain.repository.AccountRepository
 import com.simbiri.domain.repository.AuthenticationCredentialMutationRepository
 import com.simbiri.domain.repository.AuthenticationCredentialRepository
@@ -22,6 +23,8 @@ import com.simbiri.domain.storage.TherapyAssetObjectStorage
 import com.simbiri.domain.storage.TherapyAssetUploadGateway
 import com.simbiri.presentation.auth.JwtSettings
 import com.simbiri.presentation.config.configureAuthentication
+import com.simbiri.presentation.config.RateLimits
+import com.simbiri.presentation.config.configureRateLimiting
 import com.simbiri.presentation.config.configureRouting
 import com.simbiri.presentation.config.configureSerialization
 import com.simbiri.presentation.config.configureStatusPages
@@ -43,6 +46,7 @@ import java.util.UUID
  */
 fun Application.configureApiForTest(
     overrides: Module,
+    rateLimits: RateLimits = RateLimits(),
 ) {
     install(Koin) {
         modules(applicationModule, stubInfrastructureModule, overrides)
@@ -52,6 +56,7 @@ fun Application.configureApiForTest(
         settings = API_TEST_JWT_SETTINGS,
         validateAccessTokenSession = { _, _ -> true },
     )
+    configureRateLimiting(rateLimits)
     configureRouting()
     configureValidation()
     configureStatusPages()
@@ -68,6 +73,7 @@ private val stubInfrastructureModule = module {
     single { unusedStub<UserRepository>() }
     single { unusedStub<CommunityRepository>() }
     single { unusedStub<AccountRepository>() }
+    single { unusedStub<DatabaseHealth>() }
     single { unusedStub<UserRegistrationRepository>() }
     single { unusedStub<AuthenticationCredentialRepository>() }
     single { unusedStub<AuthenticationCredentialMutationRepository>() }

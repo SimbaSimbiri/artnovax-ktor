@@ -1,5 +1,6 @@
 package com.simbiri.application.user
 
+import com.simbiri.domain.model.common.Page
 import com.simbiri.domain.model.user.User
 import com.simbiri.domain.model.user.UserType
 import com.simbiri.domain.policy.user.UserProfileVisibilityPolicy
@@ -15,9 +16,12 @@ class GetPublicUsersUseCase(
 ) {
 
     suspend operator fun invoke(
-        userType: UserType? = null,
+        userType: UserType?,
+        page: Page,
     ): ResultType<List<User>, DataError> = when (val result = userRepository.getUsers(
-        userType
+        userType = userType,
+        onlyPublic = true,
+        page = page,
     )) {
         is ResultType.Success -> ResultType.Success(
             result.data.filter(

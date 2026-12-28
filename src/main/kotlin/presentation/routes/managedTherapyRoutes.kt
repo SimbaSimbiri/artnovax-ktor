@@ -3,6 +3,7 @@ package com.simbiri.presentation.routes
 import com.simbiri.application.therapy.query.GetLatestManagedTherapySessionVersionUseCase
 import com.simbiri.application.therapy.query.GetManagedTherapySessionByIdUseCase
 import com.simbiri.application.therapy.query.GetManagedTherapySessionsUseCase
+import com.simbiri.domain.model.common.Page
 import com.simbiri.domain.util.ResultType
 import com.simbiri.domain.util.onFailure
 import com.simbiri.domain.util.onSuccess
@@ -47,9 +48,18 @@ fun Route.managedTherapyRoutes(
             }
         }
 
+        val page = when (val parsed = Page.ofOrFailure(path.limit, path.offset)) {
+            is ResultType.Success -> parsed.data
+            is ResultType.Failure -> {
+                respondWithDataError(parsed.error)
+                return@get
+            }
+        }
+
         getManagedTherapySessionsUseCase(
             actorId = actorId,
             filters = filters,
+            page = page,
         ).onSuccess { sessions ->
                 call.respond(
                     status = HttpStatusCode.OK,

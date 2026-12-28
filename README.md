@@ -108,30 +108,49 @@ User
 └── User Social Links
 ```
 
-A typical user creation request follows this direction:
+A typical registration request follows this direction:
 
 ```text
-POST /users
+POST /auth/register
     ↓
-UserUpsertDto
+RegisterUserRequestDto
     ↓
 User Domain Model
     ↓
-CreateUserUseCase
+RegisterUserUseCase
     ↓
-UserPolicy
+UserPolicy and PasswordPolicy
     ↓
-UserRepository.createUser
+UserRegistrationRepository
     ↓
-UserRepoImpl Transaction
-    ├── Validate social-platform references
+UserRegistrationRepoImpl Transaction
     ├── Insert the user
-    └── Insert social links
+    └── Insert the password credential
     ↓
 HTTP 201 Created
 ```
 
 The application uses typed values such as `UserId` and `UserType` instead of passing raw UUID strings or integer codes into the repository layer.
+
+---
+
+## 🚀 Using and Testing the API
+
+- `GET /docs` shows every endpoint in the browser, where they can be tried after signing in
+- `GET /openapi.json` is the same description for client code generators
+- `GET /health` returns 503 when the database is unreachable; use it as the health check of the host
+
+```text
+./gradlew test             unit tests
+./gradlew integrationTest  tests against PostgreSQL; requires Docker
+./gradlew fullTest         both
+```
+
+GitHub runs both suites for every pull request. When an endpoint changes, update
+`API_ENDPOINTS`; a test fails until the documentation matches the routes.
+
+New accounts are always regular users. The first administrator has to be set in the
+database (`user_type = 4`); administrators can then change other users through the API.
 
 ---
 
@@ -153,8 +172,9 @@ The application uses typed values such as `UserId` and `UserType` instead of pas
 
 ### Infrastructure Targets
 
-- **AWS Elastic Beanstalk**
-- **Aurora PostgreSQL**
+- **Railway** runs the application
+- **Supabase** hosts PostgreSQL; **Flyway** applies the migrations in `src/main/resources/db/migration` on startup
+- **AWS S3** stores therapy media
 
 ### ML / AI Integration
 
