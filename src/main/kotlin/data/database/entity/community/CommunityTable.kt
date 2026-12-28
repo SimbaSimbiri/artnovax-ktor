@@ -17,6 +17,7 @@ object CommunityTable : UUIDTable(name = "Communities") {
     val privatePosts= bool("private_posts").default(true)
     val category = varchar("category", 100).nullable()
     val approved= bool("approved").default(false)
+    val showSocialLinks = bool("show_social_links").default(true)
     val createdAt = timestamp("created_at")
     val updatedAt = timestamp("updated_at")
 }

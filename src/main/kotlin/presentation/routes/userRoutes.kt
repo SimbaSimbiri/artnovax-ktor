@@ -5,6 +5,7 @@ import com.simbiri.application.user.GetPublicUsersUseCase
 import com.simbiri.domain.util.ResultType
 import com.simbiri.domain.util.onFailure
 import com.simbiri.domain.util.onSuccess
+import com.simbiri.presentation.auth.authenticatedUserIdOrNull
 import com.simbiri.presentation.routes.dto.user.publicly.toPublicProfileResponseDto
 import com.simbiri.presentation.routes.dto.user.publicly.toPublicProfileResponseDtos
 import com.simbiri.presentation.routes.path.UserRoutesPath
@@ -16,6 +17,10 @@ import io.ktor.server.resources.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 
+/**
+ * Public profiles. Mounted with optional authentication, because signed-in
+ * viewers may also see social links.
+ */
 fun Route.userRoutes(
     getPublicUserByIdUseCase: GetPublicUserByIdUseCase,
     getPublicUsersUseCase: GetPublicUsersUseCase,
@@ -38,7 +43,9 @@ fun Route.userRoutes(
         getPublicUsersUseCase(userType).onSuccess { users ->
                 call.respond(
                     status = HttpStatusCode.OK,
-                    message = users.toPublicProfileResponseDtos(),
+                    message = users.toPublicProfileResponseDtos(
+                        isViewerSignedIn = call.authenticatedUserIdOrNull() != null,
+                    ),
                 )
             }.onFailure { error ->
                 respondWithDataError(error)
@@ -62,7 +69,9 @@ fun Route.userRoutes(
         getPublicUserByIdUseCase(userId).onSuccess { user ->
                 call.respond(
                     status = HttpStatusCode.OK,
-                    message = user.toPublicProfileResponseDto(),
+                    message = user.toPublicProfileResponseDto(
+                        isViewerSignedIn = call.authenticatedUserIdOrNull() != null,
+                    ),
                 )
             }.onFailure { error ->
                 respondWithDataError(error)

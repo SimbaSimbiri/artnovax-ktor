@@ -31,6 +31,7 @@ object UserTable : UUIDTable("users") {
     val emailOptIn = bool("email_opt_in").default(false)
     val isPrivate = bool("is_private").default(true)
     val isAnonymous = bool("is_anonymous").default(false)
+    val showSocialLinks = bool("show_social_links").default(true)
     val isActive = bool("is_active").default(true)
 
     // Auditing

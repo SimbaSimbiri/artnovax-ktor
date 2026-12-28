@@ -636,6 +636,7 @@ class UserRepoImpl(
             row[emailOptIn] = userEntity.emailOptIn
             row[isPrivate] = userEntity.isPrivate
             row[isAnonymous] = userEntity.isAnonymous
+            row[showSocialLinks] = userEntity.showSocialLinks
             row[isActive] = userEntity.isActive
             row[createdAt] = userEntity.createdAt
             row[updatedAt] = userEntity.updatedAt
@@ -666,6 +667,7 @@ class UserRepoImpl(
             row[emailOptIn] = userEntity.emailOptIn
             row[isPrivate] = userEntity.isPrivate
             row[isAnonymous] = userEntity.isAnonymous
+            row[showSocialLinks] = userEntity.showSocialLinks
             row[isActive] = userEntity.isActive
             row[updatedAt] = userEntity.updatedAt
         }

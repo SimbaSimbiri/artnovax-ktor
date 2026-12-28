@@ -14,6 +14,7 @@ import com.simbiri.presentation.routes.dto.community.CommunityMemberUpsertDto
 import com.simbiri.presentation.routes.dto.community.CommunityUpsertDto
 import com.simbiri.presentation.routes.dto.community.toAssignment
 import com.simbiri.presentation.routes.dto.community.toWriteRequest
+import com.simbiri.presentation.routes.dto.social.toDomain
 import java.util.UUID
 
 fun parseCommunityIdOrFailure(
@@ -164,14 +165,16 @@ private fun CommunityUpsertDto.parseCommunityRequestFields(
                 )
             )
 
+    val requestedLinks = socialLinks.orEmpty()
+
     val unsupportedPlatformIndex =
-        socialLinks.indexOfFirst { socialLink ->
+        requestedLinks.indexOfFirst { socialLink ->
             SocialPlatformRegistry.byId[socialLink.platformId] == null
         }
 
     if (unsupportedPlatformIndex >= 0) {
         val unsupportedPlatformId =
-            socialLinks[unsupportedPlatformIndex].platformId
+            requestedLinks[unsupportedPlatformIndex].platformId
 
         return ResultType.Failure(
             validationError(
@@ -180,6 +183,20 @@ private fun CommunityUpsertDto.parseCommunityRequestFields(
                 value = unsupportedPlatformId.toString(),
                 reason = "Social-platform ID is not present in " +
                         "SocialPlatformRegistry."
+            )
+        )
+    }
+
+    val invalidLinkIndex =
+        requestedLinks.indexOfFirst { socialLink -> socialLink.toDomain() == null }
+
+    if (invalidLinkIndex >= 0) {
+        return ResultType.Failure(
+            validationError(
+                operation = operation,
+                field = "socialLinks[$invalidLinkIndex].username",
+                value = requestedLinks[invalidLinkIndex].username,
+                reason = "The value is not valid for this platform."
             )
         )
     }

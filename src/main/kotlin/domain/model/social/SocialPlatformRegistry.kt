@@ -31,11 +31,29 @@ object SocialPlatformRegistry {
         baseUrl = "https://x.com/"
     )
 
+    val SUBSTACK = SocialPlatform(
+        id = 6,
+        name = "substack",
+        baseUrl = "https://substack.com/"
+    )
+
+    /**
+     * A personal website. Links hold the complete address, so there is no
+     * base URL.
+     */
+    val WEBSITE = SocialPlatform(
+        id = 7,
+        name = "website",
+        baseUrl = ""
+    )
+
     val byId: Map<Int, SocialPlatform> = listOf(
         INSTAGRAM,
         LINKEDIN,
         FACEBOOK,
         TIKTOK,
-        X
+        X,
+        SUBSTACK,
+        WEBSITE,
     ).associateBy { it.id }
 }

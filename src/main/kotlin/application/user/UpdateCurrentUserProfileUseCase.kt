@@ -76,6 +76,7 @@ class UpdateCurrentUserProfileUseCase(
             isPrivate = profileUpdate.isPrivate,
             isAnonymous = profileUpdate.isAnonymous,
             socialLinks = profileUpdate.socialLinks,
+            showSocialLinks = profileUpdate.showSocialLinks ?: currentUser.showSocialLinks,
         )
 
         UserPolicy.validateForUpsert(

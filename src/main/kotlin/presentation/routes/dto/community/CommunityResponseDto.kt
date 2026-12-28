@@ -20,5 +20,10 @@ data class CommunityResponseDto(
     val approved: Boolean,
     val createdAt: String,
     val updatedAt: String,
+    /**
+     * Empty for signed-out visitors, and for anyone but the owner while
+     * showSocialLinks is false.
+     */
     val socialLinks: List<SocialLinkResponseDto>,
+    val showSocialLinks: Boolean,
 )

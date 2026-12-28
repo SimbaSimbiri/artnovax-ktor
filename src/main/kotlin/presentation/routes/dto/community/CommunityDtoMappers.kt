@@ -8,6 +8,7 @@ import com.simbiri.domain.model.community.CommunityMemberAssignment
 import com.simbiri.domain.model.community.CommunityParticipantRole
 import com.simbiri.domain.model.community.JoinPermission
 import com.simbiri.domain.model.social.SocialLink
+import com.simbiri.domain.policy.community.CommunityVisibilityPolicy
 import com.simbiri.presentation.routes.dto.social.toDomain
 import com.simbiri.presentation.routes.dto.social.toResponseDto
 
@@ -18,8 +19,8 @@ fun CommunityUpsertDto.toWriteRequest(
     ownerId: UserId?,
     joinPermission: JoinPermission,
 ): CommunityWriteRequest {
-    val domainSocialLinks: List<SocialLink> =
-        socialLinks.mapIndexed { index, socialLinkDto ->
+    val domainSocialLinks: List<SocialLink>? =
+        socialLinks?.mapIndexed { index, socialLinkDto ->
             requireNotNull(socialLinkDto.toDomain()) {
                 "Cannot map CommunityUpsertDto to domain because " +
                         "socialLinks[$index] references an unsupported " +
@@ -41,6 +42,7 @@ fun CommunityUpsertDto.toWriteRequest(
         privatePosts = privatePosts,
         category = category?.trim(),
         socialLinks = domainSocialLinks,
+        showSocialLinks = showSocialLinks,
     )
 }
 
@@ -61,7 +63,9 @@ fun CommunityMemberUpsertDto.toAssignment(
 /**
  * Maps a persisted community into its API response.
  */
-fun Community.toCommResponseDto(): CommunityResponseDto {
+fun Community.toCommResponseDto(
+    viewerId: UserId?,
+): CommunityResponseDto {
     val persistedCommunityId = requireNotNull(id) {
         "Cannot map Community to CommunityResponseDto because " +
                 "community.id is null. " +
@@ -98,15 +102,20 @@ fun Community.toCommResponseDto(): CommunityResponseDto {
         approved = approved,
         createdAt = persistedCreatedAt.toString(),
         updatedAt = persistedUpdatedAt.toString(),
-        socialLinks = socialLinks.map { socialLink ->
-            socialLink.toResponseDto()
+        socialLinks = if (CommunityVisibilityPolicy.canSeeSocialLinks(this, viewerId)) {
+            socialLinks.map { socialLink -> socialLink.toResponseDto() }
+        } else {
+            emptyList()
         },
+        showSocialLinks = showSocialLinks,
     )
 }
 
-fun List<Community>.toCommResponseDto(): List<CommunityResponseDto> =
+fun List<Community>.toCommResponseDto(
+    viewerId: UserId?,
+): List<CommunityResponseDto> =
     map { community ->
-        community.toCommResponseDto()
+        community.toCommResponseDto(viewerId)
     }
 
 fun CommunityMember.toMembersResponseDto(): CommunityMemberResponseDto =

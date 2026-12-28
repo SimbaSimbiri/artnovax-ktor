@@ -38,6 +38,7 @@ fun User.toCurrentUserResponseDto(): CurrentUserResponseDto {
         emailOptIn = emailOptIn,
         isPrivate = isPrivate,
         isAnonymous = isAnonymous,
+        showSocialLinks = showSocialLinks,
         isActive = isActive,
 
         socialLinks = socialLinks.map { socialLink ->

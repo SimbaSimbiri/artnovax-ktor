@@ -1,8 +1,7 @@
 package com.simbiri.presentation.routes.dto.social
 
 import com.simbiri.domain.model.social.SocialLink
-import com.simbiri.domain.model.social.SocialPlatform
-import com.simbiri.domain.model.social.SocialPlatformRegistry
+import com.simbiri.domain.model.social.SocialLinkFactory
 
 fun SocialLink.toResponseDto(): SocialLinkResponseDto =
     SocialLinkResponseDto(
@@ -12,15 +11,8 @@ fun SocialLink.toResponseDto(): SocialLinkResponseDto =
     )
 
 // req to domain mappers
-fun SocialLinkUpsertDto.toDomain(): SocialLink? {
-    val platform: SocialPlatform = SocialPlatformRegistry.byId[platformId]
-        ?: return null
-
-    val url = "${platform.baseUrl}${username}"
-
-    return SocialLink(
-        platform = platform,
+fun SocialLinkUpsertDto.toDomain(): SocialLink? =
+    SocialLinkFactory.createOrNull(
+        platformId = platformId,
         username = username,
-        completeUrl = url,
     )
-}

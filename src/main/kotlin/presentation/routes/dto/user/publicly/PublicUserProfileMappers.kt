@@ -7,7 +7,9 @@ import com.simbiri.presentation.routes.dto.social.toResponseDto
 /**
  * Maps one publicly visible User to its sanitized response.
  */
-fun User.toPublicProfileResponseDto(): PublicUserProfileResponseDto {
+fun User.toPublicProfileResponseDto(
+    isViewerSignedIn: Boolean,
+): PublicUserProfileResponseDto {
     check(
         UserProfileVisibilityPolicy.isPubliclyVisible(this)
     ) {
@@ -24,7 +26,7 @@ fun User.toPublicProfileResponseDto(): PublicUserProfileResponseDto {
         null
     }
 
-    val publicSocialLinks = if (UserProfileVisibilityPolicy.canExposeSocialLinks(this)) {
+    val publicSocialLinks = if (UserProfileVisibilityPolicy.canExposeSocialLinks(this, isViewerSignedIn)) {
         socialLinks.map { socialLink ->
             socialLink.toResponseDto()
         }
@@ -49,4 +51,7 @@ fun User.toPublicProfileResponseDto(): PublicUserProfileResponseDto {
 /**
  * Maps a public profile collection while retaining repository order.
  */
-fun List<User>.toPublicProfileResponseDtos(): List<PublicUserProfileResponseDto> = map(User::toPublicProfileResponseDto)
+fun List<User>.toPublicProfileResponseDtos(
+    isViewerSignedIn: Boolean,
+): List<PublicUserProfileResponseDto> =
+    map { user -> user.toPublicProfileResponseDto(isViewerSignedIn) }

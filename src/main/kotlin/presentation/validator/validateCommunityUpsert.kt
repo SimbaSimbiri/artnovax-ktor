@@ -52,14 +52,15 @@ private fun validateCommunityRequestShape(
                 "${JoinPermission.entries.map { it.code }}."
     }
 
+    val socialLinks = dto.socialLinks.orEmpty()
     val invalidPlatformIndex =
-        dto.socialLinks.indexOfFirst { socialLink ->
+        socialLinks.indexOfFirst { socialLink ->
             SocialPlatformRegistry.byId[socialLink.platformId] == null
         }
 
     if (invalidPlatformIndex >= 0) {
         val invalidPlatformId =
-            dto.socialLinks[invalidPlatformIndex].platformId
+            socialLinks[invalidPlatformIndex].platformId
 
         return "socialLinks[$invalidPlatformIndex].platformId " +
                 "'$invalidPlatformId' is not present in the " +

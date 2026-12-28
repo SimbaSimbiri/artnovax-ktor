@@ -21,6 +21,7 @@ fun ResultRow.toCommunityEntity(): CommunityEntity =
         tagline = this[CommunityTable.tagline],
         privateEvents = this[CommunityTable.privateEvents],
         privatePosts = this[CommunityTable.privatePosts],
+        showSocialLinks = this[CommunityTable.showSocialLinks],
         category = this[CommunityTable.category],
         approved = this[CommunityTable.approved],
         createdAt = this[CommunityTable.createdAt],

@@ -25,4 +25,10 @@ data class CurrentUserUpdateRequestDto(
     val isAnonymous: Boolean = false,
 
     val socialLinks: List<SocialLinkUpsertDto> = emptyList(),
+
+    /**
+     * Whether other signed-in users see the links. Omit to keep the current
+     * setting.
+     */
+    val showSocialLinks: Boolean? = null,
 )

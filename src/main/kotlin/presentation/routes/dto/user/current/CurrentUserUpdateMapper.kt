@@ -64,6 +64,7 @@ fun CurrentUserUpdateRequestDto.toCurrentUserProfileUpdate(): ResultType<
             emailOptIn = emailOptIn,
             isPrivate = isPrivate,
             isAnonymous = isAnonymous,
+            showSocialLinks = showSocialLinks,
             socialLinks = parsedSocialLinks,
         )
     )

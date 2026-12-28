@@ -16,6 +16,7 @@ data class CommunityEntity(
     val tagline: String,
     val privateEvents: Boolean,
     val privatePosts: Boolean,
+    val showSocialLinks: Boolean,
     val category: String?,
     val approved: Boolean,
     val createdAt: Instant,

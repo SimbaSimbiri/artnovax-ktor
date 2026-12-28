@@ -20,6 +20,7 @@ fun ResultRow.toUserEntity(): UserEntity =
         emailOptIn = this[UserTable.emailOptIn],
         isPrivate = this[UserTable.isPrivate],
         isAnonymous = this[UserTable.isAnonymous],
+        showSocialLinks = this[UserTable.showSocialLinks],
         isActive = this[UserTable.isActive],
         createdAt = this[UserTable.createdAt],
         updatedAt = this[UserTable.updatedAt]
