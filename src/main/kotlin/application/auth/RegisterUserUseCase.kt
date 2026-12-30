@@ -19,16 +19,22 @@ import java.time.LocalDate
  *
  * The caller owns the supplied password array and must clear it after this
  * operation completes.
+ *
+ * With an invitation code, staff get their type at once and may have any age
+ * from 18. The code was read from their email, so the address counts as
+ * confirmed.
  */
 class RegisterUserUseCase(
     private val registrationRepository: UserRegistrationRepository,
     private val passwordHasher: PasswordHasher,
+    private val checkStaffInvitation: CheckStaffInvitationUseCase,
     private val clock: Clock,
 ) {
 
     suspend operator fun invoke(
         user: User,
         password: CharArray,
+        invitationCode: String? = null,
     ): ResultType<UserId, DataError> {
         if (user.id != null || user.createdAt != null || user.updatedAt != null) {
             return ResultType.Failure(
@@ -58,18 +64,34 @@ class RegisterUserUseCase(
             )
         }
 
-        UserPolicy.validateForCreation(
-                user = user,
-                today = LocalDate.now(clock),
-            )?.let { error ->
-                return ResultType.Failure(error)
-            }
+        val today = LocalDate.now(clock)
+
+        // Also checked before the invitation, so that mistakes do not use
+        // up attempts.
+        UserPolicy.validateForUpsert(user, today)?.let { error ->
+            return ResultType.Failure(error)
+        }
 
         PasswordPolicy.validateForCredentialCreation(
                 password
             )?.let { error ->
                 return ResultType.Failure(error)
             }
+
+        val invitation = invitationCode?.let { code ->
+            when (val result = checkStaffInvitation(user.emailAddress, code)) {
+                is ResultType.Success -> result.data
+                is ResultType.Failure -> return result
+            }
+        }
+        val newUser = if (invitation == null) user else user.copy(
+            type = invitation.type,
+            emailVerifiedAt = Instant.now(clock),
+        )
+
+        UserPolicy.validateForCreation(newUser, today)?.let { error ->
+            return ResultType.Failure(error)
+        }
 
         val workingPassword = password.copyOf()
 
@@ -91,10 +113,11 @@ class RegisterUserUseCase(
 
         return registrationRepository.register(
             UserRegistration(
-                user = user,
+                user = newUser,
                 passwordHash = encodedPasswordHash,
                 passwordAlgorithm = passwordHasher.algorithm,
                 passwordUpdatedAt = registeredAt,
+                invitation = invitation,
             )
         )
     }

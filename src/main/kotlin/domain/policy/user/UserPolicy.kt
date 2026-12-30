@@ -19,6 +19,7 @@ object UserPolicy {
 
     private const val MIN_ACCOUNT_NAME_LENGTH = 3
     private const val MAX_ACCOUNT_NAME_LENGTH = 50
+    private const val MAX_EMAIL_LENGTH = 255
     private const val MIN_AGE_YEARS = 18L
     private const val MAX_AGE_YEARS_TO_JOIN = 30L
 
@@ -81,7 +82,7 @@ object UserPolicy {
                 )
             }
 
-            !EMAIL_REGEX.matches(emailAddress) -> {
+            !isEmailAddress(emailAddress) -> {
                 validationError(
                     field = "emailAddress",
                     value = user.emailAddress,
@@ -148,6 +149,10 @@ object UserPolicy {
             else -> null
         }
     }
+
+    fun isEmailAddress(
+        text: String,
+    ): Boolean = text.length <= MAX_EMAIL_LENGTH && EMAIL_REGEX.matches(text)
 
     private fun validationError(
         field: String,

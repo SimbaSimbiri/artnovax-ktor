@@ -3,6 +3,7 @@ package com.simbiri.domain.model.auth
 import com.simbiri.domain.model.common.Timestamp
 import com.simbiri.domain.model.user.User
 import com.simbiri.domain.model.user.UserType
+import com.simbiri.domain.policy.user.EmailAddressNormalizer
 
 /**
  * Contains the fully validated and hashed material required to create one
@@ -14,6 +15,9 @@ data class UserRegistration(
     val passwordHash: String,
     val passwordAlgorithm: PasswordHashAlgorithm,
     val passwordUpdatedAt: Timestamp,
+
+    /** Lets staff register with their type. Null for everyone else. */
+    val invitation: AcceptedInvitation? = null,
 ) {
 
     init {
@@ -27,8 +31,12 @@ data class UserRegistration(
             "A registration user must not contain persistence timestamps."
         }
 
-        require(user.type == UserType.REGULAR) {
-            "Public registration may only create REGULAR users."
+        require(user.type == (invitation?.type ?: UserType.REGULAR)) {
+            "Registration without an invitation may only create REGULAR users."
+        }
+
+        require(invitation == null || invitation.emailAddress == EmailAddressNormalizer.normalize(user.emailAddress)) {
+            "An invitation only works for its own email address."
         }
 
         require(user.socialLinks.isEmpty()) {

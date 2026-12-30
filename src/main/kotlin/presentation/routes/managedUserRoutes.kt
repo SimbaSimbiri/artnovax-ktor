@@ -1,8 +1,6 @@
 package com.simbiri.presentation.routes
 
 import com.simbiri.application.user.AssignUserTypeUseCase
-import com.simbiri.domain.model.user.UserType
-import com.simbiri.domain.util.DataError
 import com.simbiri.domain.util.ResultType
 import com.simbiri.domain.util.onFailure
 import com.simbiri.domain.util.onSuccess
@@ -10,6 +8,7 @@ import com.simbiri.presentation.auth.authenticatedUserIdOrRespondUnauthorized
 import com.simbiri.presentation.routes.dto.user.UserTypeAssignmentDto
 import com.simbiri.presentation.routes.path.ManagedUserRoutesPath
 import com.simbiri.presentation.utils.parseUserIdOrFailure
+import com.simbiri.presentation.utils.parseUserTypeOrFailure
 import com.simbiri.presentation.utils.respondWithDataError
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.request.receive
@@ -36,17 +35,12 @@ fun Route.managedUserRoutes(
             }
         }
 
-        val code = call.receive<UserTypeAssignmentDto>().userType
-        val type = UserType.fromCodeOrNull(code)
-
-        if (type == null) {
-            respondWithDataError(
-                DataError.ValidationError(
-                    "Unsupported userType '$code'. Supported codes are " +
-                            "${UserType.entries.associate { it.code to it.name }}."
-                )
-            )
-            return@put
+        val type = when (val parsed = parseUserTypeOrFailure(call.receive<UserTypeAssignmentDto>().userType)) {
+            is ResultType.Success -> parsed.data
+            is ResultType.Failure -> {
+                respondWithDataError(parsed.error)
+                return@put
+            }
         }
 
         assignUserTypeUseCase(actorId, userId, type)

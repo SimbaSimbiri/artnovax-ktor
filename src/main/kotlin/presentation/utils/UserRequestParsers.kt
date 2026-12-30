@@ -43,6 +43,18 @@ fun parseUserIdOrFailure(
 }
 
 /**
+ * Converts a UserType code from a request body.
+ */
+fun parseUserTypeOrFailure(
+    code: Int,
+): ResultType<UserType, DataError> =
+    UserType.fromCodeOrNull(code)?.let { ResultType.Success(it) } ?: ResultType.Failure(
+        DataError.ValidationError(
+            "Unsupported userType '$code'. Supported codes are ${UserType.entries.associate { it.code to it.name }}."
+        )
+    )
+
+/**
  * Converts the optional userType query parameter into a domain UserType.
  *
  * A null value is valid and means that no type filter was supplied. Only

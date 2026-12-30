@@ -19,8 +19,10 @@ import com.simbiri.data.repository.EmotionReadingRepoImpl
 import com.simbiri.domain.repository.AnalyticsRepository
 import com.simbiri.domain.repository.EmotionReadingRepository
 import com.simbiri.data.repository.EmailCodeRepoImpl
+import com.simbiri.data.repository.StaffInvitationRepoImpl
 import com.simbiri.domain.email.EmailSender
 import com.simbiri.domain.repository.EmailCodeRepository
+import com.simbiri.domain.repository.StaffInvitationRepository
 import com.simbiri.data.repository.CommunityRepoImpl
 import com.simbiri.domain.repository.AccountRepository
 import com.simbiri.data.repository.TherapyContentRepoImpl
@@ -109,6 +111,7 @@ val dataModule = module {
 
     // emailed codes
     singleOf(::EmailCodeRepoImpl).bind<EmailCodeRepository>()
+    singleOf(::StaffInvitationRepoImpl).bind<StaffInvitationRepository>()
     single<EmailSender> {
         ResendSettings.fromEnvironment()?.let { settings -> ResendEmailSender(settings) }
             ?: UnconfiguredEmailSender

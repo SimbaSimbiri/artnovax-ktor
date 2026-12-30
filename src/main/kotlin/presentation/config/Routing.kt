@@ -21,6 +21,7 @@ import com.simbiri.application.auth.ChangeCurrentUserPasswordUseCase
 import com.simbiri.application.auth.LogoutAllDevicesUseCase
 import com.simbiri.application.auth.LogoutCurrentDeviceUseCase
 import com.simbiri.application.auth.RefreshAccessTokenUseCase
+import com.simbiri.application.auth.ManageStaffInvitationsUseCase
 import com.simbiri.application.auth.RegisterUserUseCase
 import com.simbiri.application.community.*
 import com.simbiri.application.community.member.*
@@ -137,6 +138,7 @@ fun Application.configureRouting() {
 
     // User administration
     val assignUserTypeUseCase: AssignUserTypeUseCase by inject()
+    val manageStaffInvitationsUseCase: ManageStaffInvitationsUseCase by inject()
 
     // Public therapy-content query use cases
     val getPublishedTherapySessionsUseCase: GetPublishedTherapySessionsUseCase by inject()
@@ -300,6 +302,10 @@ fun Application.configureRouting() {
 
                 managedUserRoutes(
                     assignUserTypeUseCase = assignUserTypeUseCase,
+                )
+
+                staffInvitationRoutes(
+                    manageStaffInvitationsUseCase = manageStaffInvitationsUseCase,
                 )
 
                 managedTherapyRoutes(
