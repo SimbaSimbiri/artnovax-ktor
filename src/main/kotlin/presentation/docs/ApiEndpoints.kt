@@ -615,6 +615,11 @@ val API_ENDPOINTS: List<Endpoint> = listOf(
         "A temporary download link for a file",
         response = describe<TherapyAssetDownloadGrantResponseDto>(),
     ),
+    Endpoint(
+        "Therapy management", Delete, "/management/therapy-sessions/{therapySessionId}/assets/{therapyAssetId}",
+        "Remove a file from a draft",
+        success = HttpStatusCode.NoContent,
+    ),
 )
 
 private inline fun <reified T> describe(): SerialDescriptor = serializer<T>().descriptor

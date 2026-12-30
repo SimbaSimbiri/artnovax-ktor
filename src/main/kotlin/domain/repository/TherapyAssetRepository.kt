@@ -19,6 +19,21 @@ interface TherapyAssetRepository {
         therapySessionId: TherapySessionId,
         therapyAssetId: TherapyAssetId,
     ): ResultType<TherapyAsset, DataError>
+
+    /**
+     * Takes a file out of a draft and returns its storage key.
+     */
+    suspend fun removeAsset(
+        therapySessionId: TherapySessionId,
+        therapyAssetId: TherapyAssetId,
+    ): ResultType<String, DataError>
+
+    /**
+     * Returns those of the [storageKeys] that no therapy content uses.
+     */
+    suspend fun findUnusedStorageKeys(
+        storageKeys: Set<String>,
+    ): ResultType<Set<String>, DataError>
 }
 
 /**

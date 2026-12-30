@@ -153,6 +153,18 @@ New accounts are regular users aged 18 to 30. The first administrator has to be 
 database (`user_type = 4`); administrators can then change other users through the API, and
 invite staff, who may have any age from 18.
 
+### Images and audio
+
+Files of therapy sessions are stored at Supabase, through its S3 protocol. Any other service with
+this protocol works too. Without these variables the server starts, but refuses uploads:
+
+| Variable | Value |
+|---|---|
+| `ARTNOVAX_THERAPY_ASSET_BUCKET` | Name of the private bucket |
+| `ARTNOVAX_THERAPY_ASSET_ENDPOINT` | `https://<project>.storage.supabase.co/storage/v1/s3`; leave it out for Amazon |
+| `AWS_REGION` | Region of the project, such as `us-east-2` |
+| `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` | Access keys for the storage; secret |
+
 ---
 
 ## 🧱 Tech Stack
@@ -175,7 +187,7 @@ invite staff, who may have any age from 18.
 
 - **Railway** runs the application
 - **Supabase** hosts PostgreSQL; **Flyway** applies the migrations in `src/main/resources/db/migration` on startup
-- **AWS S3** stores therapy media
+- **Supabase Storage** keeps therapy media, through the S3 protocol
 
 ### ML / AI Integration
 

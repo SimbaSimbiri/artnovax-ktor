@@ -7,10 +7,13 @@ import java.util.Locale
 
 object TherapyAssetUploadPolicy {
     private const val MAX_IMAGE_SIZE_BYTES = 25L * 1_024L * 1_024L
-    private const val MAX_AUDIO_SIZE_BYTES = 150L * 1_024L * 1_024L
-    private const val MAX_VIDEO_SIZE_BYTES = 750L * 1_024L * 1_024L
+
+    /** The most that the free plan of Supabase accepts for one file. */
+    private const val MAX_STORED_BYTES = 50L * 1_024L * 1_024L
+    private const val MAX_AUDIO_SIZE_BYTES = MAX_STORED_BYTES
+    private const val MAX_VIDEO_SIZE_BYTES = MAX_STORED_BYTES
     private const val MAX_TEXT_SIZE_BYTES = 5L * 1_024L * 1_024L
-    private const val MAX_FALLBACK_SIZE_BYTES = 750L * 1_024L * 1_024L
+    private const val MAX_FALLBACK_SIZE_BYTES = MAX_STORED_BYTES
     private const val MAX_ALT_TEXT_LENGTH = TherapyAssetPolicy.MAX_ALT_TEXT_LENGTH
     private const val MAX_TRANSCRIPT_LENGTH = TherapyAssetPolicy.MAX_TRANSCRIPT_LENGTH
 

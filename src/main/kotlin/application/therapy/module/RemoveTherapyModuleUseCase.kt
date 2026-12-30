@@ -1,5 +1,6 @@
 package com.simbiri.application.therapy.module
 
+import com.simbiri.application.therapy.asset.UnusedMediaCleaner
 import com.simbiri.application.therapy.context.TherapyContentContextLoader
 import com.simbiri.domain.model.common.TherapyModuleId
 import com.simbiri.domain.model.common.TherapySessionId
@@ -14,6 +15,7 @@ import com.simbiri.domain.util.ResultType
 class RemoveTherapyModuleUseCase(
     private val therapyContentRepository: TherapyContentRepository,
     private val contextLoader: TherapyContentContextLoader,
+    private val unusedMediaCleaner: UnusedMediaCleaner,
 ) {
 
     suspend operator fun invoke(
@@ -93,6 +95,11 @@ class RemoveTherapyModuleUseCase(
         return therapyContentRepository.removeModule(
             therapySessionId = therapySessionId,
             therapyModuleId = therapyModuleId,
-        )
+        ).also { result ->
+            if (result is ResultType.Success) {
+                val removed = context.session.modules.first { it.id == therapyModuleId }
+                unusedMediaCleaner.clean(removed.assets.map { it.storageKey })
+            }
+        }
     }
 }

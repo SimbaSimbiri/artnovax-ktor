@@ -140,6 +140,12 @@ data class ManagedTherapyRoutesPath(
         val parent: ManagedTherapyRoutesPath = ManagedTherapyRoutesPath(),
     ) {
 
+        @Resource("{therapyAssetId}")
+        data class ById(
+            val therapyAssetId: String,
+            val parent: Assets,
+        )
+
         @Resource("{therapyAssetId}/download")
         data class Download(
             val therapyAssetId: String,

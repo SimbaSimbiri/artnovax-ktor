@@ -45,6 +45,7 @@ import com.simbiri.application.therapy.lifecycle.ArchiveTherapyContentUseCase
 import com.simbiri.application.therapy.lifecycle.PublishTherapyContentUseCase
 import com.simbiri.application.therapy.lifecycle.ReturnTherapyContentToDraftUseCase
 import com.simbiri.application.therapy.lifecycle.SubmitTherapyContentForReviewUseCase
+import com.simbiri.application.therapy.asset.RemoveTherapyAssetUseCase
 import com.simbiri.application.therapy.asset.RequestTherapyAssetUploadUseCase
 import com.simbiri.application.therapy.asset.ConfirmTherapyAssetUploadUseCase
 import com.simbiri.application.therapy.asset.GetManagedTherapyAssetDownloadUseCase
@@ -167,6 +168,7 @@ fun Application.configureRouting() {
     // Therapy asset workflows
     val confirmTherapyAssetUploadUseCase: ConfirmTherapyAssetUploadUseCase by inject()
     val getPublishedTherapyAssetDownloadUseCase: GetPublishedTherapyAssetDownloadUseCase by inject()
+    val removeTherapyAssetUseCase: RemoveTherapyAssetUseCase by inject()
     val getManagedTherapyAssetDownloadUseCase: GetManagedTherapyAssetDownloadUseCase by inject()
 
 
@@ -337,6 +339,7 @@ fun Application.configureRouting() {
                 )
                 managedTherapyAssetRoutes(
                     getManagedTherapyAssetDownloadUseCase = getManagedTherapyAssetDownloadUseCase,
+                    removeTherapyAssetUseCase = removeTherapyAssetUseCase,
                 )
             }
         }

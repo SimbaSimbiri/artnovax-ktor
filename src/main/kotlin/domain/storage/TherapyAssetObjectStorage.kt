@@ -6,8 +6,14 @@ import java.time.Instant
 
 interface TherapyAssetObjectStorage {
 
+    /**
+     * Reads the whole file to calculate its SHA-256, because not every
+     * service checks files itself. The hash is null when the file does not
+     * have the [expectedBytes], and is then not read.
+     */
     suspend fun inspectObject(
         storageKey: String,
+        expectedBytes: Long,
     ): ResultType<TherapyStoredObject, DataError>
 
     suspend fun createDownloadGrant(

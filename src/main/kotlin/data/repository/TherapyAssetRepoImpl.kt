@@ -4,6 +4,7 @@ import com.simbiri.data.database.entity.therapy.TherapyAssetTable
 import com.simbiri.data.database.entity.therapy.TherapyModuleTable
 import com.simbiri.data.database.entity.therapy.TherapySessionTable
 import com.simbiri.data.database.utils.dbQuery
+import com.simbiri.data.repository.util.databaseError
 import com.simbiri.domain.model.common.TherapyAssetId
 import com.simbiri.domain.model.common.TherapyModuleId
 import com.simbiri.domain.model.common.TherapySessionId
@@ -15,6 +16,7 @@ import com.simbiri.domain.repository.TherapyAssetReplacementResult
 import com.simbiri.domain.repository.TherapyAssetRepository
 import com.simbiri.domain.util.DataError
 import com.simbiri.domain.util.ResultType
+import kotlinx.coroutines.CancellationException
 import org.jetbrains.exposed.sql.Database
 import org.jetbrains.exposed.sql.ResultRow
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.inList
@@ -229,6 +231,59 @@ class TherapyAssetRepoImpl(
             )
         }
     }
+
+    override suspend fun removeAsset(
+        therapySessionId: TherapySessionId,
+        therapyAssetId: TherapyAssetId,
+    ): ResultType<String, DataError> = query("removeTherapyAsset") {
+        val status = TherapySessionTable.selectAll()
+            .where { TherapySessionTable.id eq therapySessionId.value }
+            .forUpdate()
+            .singleOrNull()
+            ?.get(TherapySessionTable.status)
+            ?: return@query ResultType.Failure(DataError.NotFound)
+
+        if (status != TherapyContentStatus.DRAFT.name) {
+            return@query ResultType.Failure(DataError.Conflict("Only drafts can change. status=$status."))
+        }
+
+        val storageKey = TherapyAssetTable.selectAll()
+            .where {
+                (TherapyAssetTable.id eq therapyAssetId.value) and
+                        (TherapyAssetTable.therapySessionId eq therapySessionId.value)
+            }
+            .singleOrNull()
+            ?.get(TherapyAssetTable.storageKey)
+            ?: return@query ResultType.Failure(DataError.NotFound)
+
+        TherapyAssetTable.deleteWhere { TherapyAssetTable.id eq therapyAssetId.value }
+        TherapySessionTable.update({ TherapySessionTable.id eq therapySessionId.value }) { row ->
+            row[updatedAt] = clock.instant()
+        }
+        ResultType.Success(storageKey)
+    }
+
+    override suspend fun findUnusedStorageKeys(
+        storageKeys: Set<String>,
+    ): ResultType<Set<String>, DataError> = query("findUnusedStorageKeys") {
+        val used = TherapyAssetTable.selectAll()
+            .where { TherapyAssetTable.storageKey inList storageKeys }
+            .map { row -> row[TherapyAssetTable.storageKey] }
+
+        ResultType.Success(storageKeys - used.toSet())
+    }
+
+    private suspend fun <T> query(
+        operation: String,
+        block: () -> ResultType<T, DataError>,
+    ): ResultType<T, DataError> =
+        try {
+            db.dbQuery { block() }
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            ResultType.Failure(databaseError(operation, exception))
+        }
 
     private fun ResultRow.belongsToReplacementSlot(
         therapyModuleId: UUID?,

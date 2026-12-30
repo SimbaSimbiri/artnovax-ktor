@@ -48,7 +48,9 @@ import com.simbiri.application.user.*
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 import java.time.Clock
+import com.simbiri.application.therapy.asset.RemoveTherapyAssetUseCase
 import com.simbiri.application.therapy.asset.RequestTherapyAssetUploadUseCase
+import com.simbiri.application.therapy.asset.UnusedMediaCleaner
 import com.simbiri.application.therapy.asset.TherapyAssetStorageKeyFactory
 import com.simbiri.application.therapy.asset.ConfirmTherapyAssetUploadUseCase
 import com.simbiri.application.therapy.asset.GetManagedTherapyAssetDownloadUseCase
@@ -200,6 +202,8 @@ val applicationModule = module {
     single { TherapyAssetStorageKeyFactory() }
     singleOf(::RequestTherapyAssetUploadUseCase)
     singleOf(::ConfirmTherapyAssetUploadUseCase)
+    singleOf(::RemoveTherapyAssetUseCase)
+    singleOf(::UnusedMediaCleaner)
     singleOf(::GetPublishedTherapyAssetDownloadUseCase)
     singleOf(::GetManagedTherapyAssetDownloadUseCase)
 }
