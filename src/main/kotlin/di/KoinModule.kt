@@ -56,15 +56,13 @@ import com.simbiri.domain.security.RefreshTokenSettings
 import com.simbiri.domain.repository.AuthenticationCredentialMutationRepository
 import com.simbiri.data.storage.S3TherapyAssetUploadGateway
 import com.simbiri.domain.storage.TherapyAssetUploadGateway
-import software.amazon.awssdk.regions.Region
-import software.amazon.awssdk.services.s3.presigner.S3Presigner
 import com.simbiri.data.repository.TherapyAssetRepoImpl
 import com.simbiri.data.repository.TherapyProgressRepoImpl
 import com.simbiri.domain.repository.TherapyProgressRepository
+import com.simbiri.data.storage.MediaStorageSettings
 import com.simbiri.data.storage.S3TherapyAssetObjectStorage
 import com.simbiri.domain.repository.TherapyAssetRepository
 import com.simbiri.domain.storage.TherapyAssetObjectStorage
-import software.amazon.awssdk.services.s3.S3Client
 
 
 /**
@@ -129,34 +127,18 @@ val dataModule = module {
     singleOf(::CrisisResourceRepoImpl).bind<CrisisResourceRepository>()
     singleOf(::ContentReportRepoImpl).bind<ContentReportRepository>()
     singleOf(::EmotionReadingRepoImpl).bind<EmotionReadingRepository>()
-    // s3 asset uploads for modules
-    single {
-        val regionName = System.getenv("AWS_REGION") ?: "us-east-1"
-        S3Presigner.builder()
-            .region(Region.of(regionName))
-            .build()
-    }
-
+    // images and audio of therapy sessions
+    single { MediaStorageSettings.fromEnvironment() }
+    single { get<MediaStorageSettings>().client() }
+    single { get<MediaStorageSettings>().presigner() }
     single<TherapyAssetUploadGateway> {
-        S3TherapyAssetUploadGateway(
-            bucketName = System.getenv("ARTNOVAX_THERAPY_ASSET_BUCKET").orEmpty(),
-            presigner = get<S3Presigner>(),
-            clock = get(),
-        )
+        S3TherapyAssetUploadGateway(bucketName = get<MediaStorageSettings>().bucket, presigner = get(), clock = get())
     }
-    single {
-        val regionName = System.getenv("AWS_REGION") ?: "us-east-1"
-
-        S3Client.builder()
-            .region(Region.of(regionName))
-            .build()
-    }
-
     single<TherapyAssetObjectStorage> {
         S3TherapyAssetObjectStorage(
-            bucketName = System.getenv("ARTNOVAX_THERAPY_ASSET_BUCKET").orEmpty(),
-            s3Client = get<S3Client>(),
-            presigner = get<S3Presigner>(),
+            bucketName = get<MediaStorageSettings>().bucket,
+            s3Client = get(),
+            presigner = get(),
             clock = get(),
         )
     }

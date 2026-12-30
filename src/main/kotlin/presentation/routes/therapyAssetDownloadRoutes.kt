@@ -2,15 +2,18 @@ package com.simbiri.presentation.routes
 
 import com.simbiri.application.therapy.asset.GetManagedTherapyAssetDownloadUseCase
 import com.simbiri.application.therapy.asset.GetPublishedTherapyAssetDownloadUseCase
+import com.simbiri.application.therapy.asset.RemoveTherapyAssetUseCase
 import com.simbiri.domain.util.ResultType
 import com.simbiri.presentation.auth.authenticatedUserIdOrRespondUnauthorized
 import com.simbiri.presentation.routes.dto.therapy.toResponseDto
 import com.simbiri.presentation.routes.path.ManagedTherapyRoutesPath
 import com.simbiri.presentation.routes.path.PublishedTherapyRoutesPath
 import com.simbiri.presentation.utils.respondWithDataError
+import com.simbiri.presentation.utils.then
 import com.simbiri.presentation.utils.therapy.parseTherapyAssetIdOrFailure
 import com.simbiri.presentation.utils.therapy.parseTherapySessionIdOrFailure
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.resources.delete
 import io.ktor.server.resources.get
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
@@ -71,6 +74,7 @@ fun Route.publishedTherapyAssetRoutes(
 
 fun Route.managedTherapyAssetRoutes(
     getManagedTherapyAssetDownloadUseCase: GetManagedTherapyAssetDownloadUseCase,
+    removeTherapyAssetUseCase: RemoveTherapyAssetUseCase,
 ) {
 
     // GET /management/therapy-sessions/{therapySessionId}/assets/{therapyAssetId}/download
@@ -121,6 +125,21 @@ fun Route.managedTherapyAssetRoutes(
                 )
             }
 
+            is ResultType.Failure -> respondWithDataError(result.error)
+        }
+    }
+
+    // DELETE /management/therapy-sessions/{therapySessionId}/assets/{therapyAssetId}
+    delete<ManagedTherapyRoutesPath.Assets.ById> { path ->
+        val actorId = authenticatedUserIdOrRespondUnauthorized() ?: return@delete
+        val result = parseTherapySessionIdOrFailure("removeTherapyAsset", path.parent.therapySessionId).then { sessionId ->
+            parseTherapyAssetIdOrFailure("removeTherapyAsset", path.therapyAssetId).then { assetId ->
+                removeTherapyAssetUseCase(actorId, sessionId, assetId)
+            }
+        }
+
+        when (result) {
+            is ResultType.Success -> call.respond(HttpStatusCode.NoContent)
             is ResultType.Failure -> respondWithDataError(result.error)
         }
     }

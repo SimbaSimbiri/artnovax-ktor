@@ -8,16 +8,15 @@ import com.simbiri.domain.util.ResultType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import software.amazon.awssdk.services.s3.S3Client
-import software.amazon.awssdk.services.s3.model.ChecksumMode
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest
 import software.amazon.awssdk.services.s3.model.GetObjectRequest
-import software.amazon.awssdk.services.s3.model.HeadObjectRequest
 import software.amazon.awssdk.services.s3.model.S3Exception
 import software.amazon.awssdk.services.s3.presigner.S3Presigner
 import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest
+import java.io.InputStream
+import java.security.MessageDigest
 import java.time.Clock
 import java.time.Duration
-import java.util.Base64
 
 class S3TherapyAssetObjectStorage(
     private val bucketName: String,
@@ -29,6 +28,7 @@ class S3TherapyAssetObjectStorage(
 
     override suspend fun inspectObject(
         storageKey: String,
+        expectedBytes: Long,
     ): ResultType<TherapyStoredObject, DataError> {
         storageConfigurationError()?.let { error ->
             return ResultType.Failure(error)
@@ -36,22 +36,24 @@ class S3TherapyAssetObjectStorage(
 
         return withContext(Dispatchers.IO) {
             try {
-                val response = s3Client.headObject(
-                    HeadObjectRequest.builder()
-                        .bucket(bucketName)
-                        .key(storageKey)
-                        .checksumMode(ChecksumMode.ENABLED)
-                        .build()
-                )
+                val request = GetObjectRequest.builder().bucket(bucketName).key(storageKey).build()
 
-                ResultType.Success(
-                    TherapyStoredObject(
-                        storageKey = storageKey,
-                        mimeType = response.contentType(),
-                        sizeBytes = response.contentLength(),
-                        sha256 = response.checksumSHA256()?.let(::sha256Base64ToHex),
+                s3Client.getObject(request).use { content ->
+                    val response = content.response()
+                    val isExpected = response.contentLength() == expectedBytes
+                    val sha256 = if (isExpected) sha256Of(content) else null
+                    // Otherwise closing would download the rest.
+                    if (!isExpected) content.abort()
+
+                    ResultType.Success(
+                        TherapyStoredObject(
+                            storageKey = storageKey,
+                            mimeType = response.contentType(),
+                            sizeBytes = response.contentLength(),
+                            sha256 = sha256,
+                        )
                     )
-                )
+                }
             } catch (exception: S3Exception) {
                 ResultType.Failure(exception.toDataError("inspect therapy asset"))
             } catch (exception: Exception) {
@@ -151,9 +153,18 @@ class S3TherapyAssetObjectStorage(
         }
 }
 
-internal fun sha256Base64ToHex(value: String): String =
-    Base64.getDecoder()
-        .decode(value)
-        .joinToString(separator = "") { byte ->
-            "%02x".format(byte.toInt() and 0xff)
-        }
+private fun sha256Of(
+    content: InputStream,
+): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    val buffer = ByteArray(BUFFER_BYTES)
+    while (true) {
+        val count = content.read(buffer)
+        if (count < 0) break
+        digest.update(buffer, 0, count)
+    }
+
+    return digest.digest().joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+}
+
+private const val BUFFER_BYTES = 64 * 1_024

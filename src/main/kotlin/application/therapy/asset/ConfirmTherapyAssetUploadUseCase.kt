@@ -13,12 +13,12 @@ import com.simbiri.domain.repository.TherapyAssetRepository
 import com.simbiri.domain.storage.TherapyAssetObjectStorage
 import com.simbiri.domain.util.DataError
 import com.simbiri.domain.util.ResultType
-import org.slf4j.LoggerFactory
 
 class ConfirmTherapyAssetUploadUseCase(
     private val contextLoader: TherapyContentContextLoader,
     private val therapyAssetRepository: TherapyAssetRepository,
     private val objectStorage: TherapyAssetObjectStorage,
+    private val unusedMediaCleaner: UnusedMediaCleaner,
 ) {
 
     suspend operator fun invoke(
@@ -70,7 +70,7 @@ class ConfirmTherapyAssetUploadUseCase(
         }
 
         val storedObject = when (
-            val result = objectStorage.inspectObject(request.storageKey)
+            val result = objectStorage.inspectObject(request.storageKey, request.sizeBytes)
         ) {
             is ResultType.Success -> result.data
             is ResultType.Failure -> return ResultType.Failure(result.error)
@@ -94,28 +94,8 @@ class ConfirmTherapyAssetUploadUseCase(
             is ResultType.Failure -> return ResultType.Failure(result.error)
         }
 
-        replacement.replacedStorageKeys
-            .filterNot { storageKey ->
-                storageKey == request.storageKey
-            }
-            .forEach { storageKey ->
-                when (val deletion = objectStorage.deleteObject(storageKey)) {
-                    is ResultType.Success -> Unit
-
-                    is ResultType.Failure -> {
-                        logger.warn(
-                            "Unable to remove replaced therapy asset. storageKey={}, error={}",
-                            storageKey,
-                            deletion.error,
-                        )
-                    }
-                }
-            }
+        unusedMediaCleaner.clean(replacement.replacedStorageKeys)
 
         return ResultType.Success(replacement.therapyAssetId)
-    }
-
-    private companion object {
-        val logger = LoggerFactory.getLogger(ConfirmTherapyAssetUploadUseCase::class.java)
     }
 }

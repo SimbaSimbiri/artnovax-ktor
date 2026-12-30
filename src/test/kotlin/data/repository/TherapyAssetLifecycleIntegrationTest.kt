@@ -4,6 +4,10 @@ import com.simbiri.domain.storage.ConfirmTherapyAssetUploadRequest
 import com.simbiri.application.therapy.asset.ConfirmTherapyAssetUploadUseCase
 import com.simbiri.application.therapy.asset.GetManagedTherapyAssetDownloadUseCase
 import com.simbiri.application.therapy.asset.GetPublishedTherapyAssetDownloadUseCase
+import com.simbiri.application.therapy.asset.RemoveTherapyAssetUseCase
+import com.simbiri.application.therapy.asset.UnusedMediaCleaner
+import com.simbiri.application.therapy.module.RemoveTherapyModuleUseCase
+import com.simbiri.application.therapy.session.DeleteTherapyDraftUseCase
 import com.simbiri.application.therapy.context.TherapyContentContextLoader
 import com.simbiri.data.database.entity.social.SocialLinkTable
 import com.simbiri.data.database.entity.social.SocialPlatformTable
@@ -65,6 +69,9 @@ class TherapyAssetLifecycleIntegrationTest {
     private lateinit var therapyAssetRepository: TherapyAssetRepoImpl
     private lateinit var objectStorage: FakeTherapyAssetObjectStorage
     private lateinit var confirmUpload: ConfirmTherapyAssetUploadUseCase
+    private lateinit var removeAsset: RemoveTherapyAssetUseCase
+    private lateinit var deleteDraft: DeleteTherapyDraftUseCase
+    private lateinit var removeModule: RemoveTherapyModuleUseCase
     private lateinit var getManagedDownload: GetManagedTherapyAssetDownloadUseCase
     private lateinit var getPublishedDownload: GetPublishedTherapyAssetDownloadUseCase
 
@@ -85,7 +92,12 @@ class TherapyAssetLifecycleIntegrationTest {
             contextLoader = contextLoader,
             therapyAssetRepository = therapyAssetRepository,
             objectStorage = objectStorage,
+            unusedMediaCleaner = UnusedMediaCleaner(therapyAssetRepository, objectStorage),
         )
+        val cleaner = UnusedMediaCleaner(therapyAssetRepository, objectStorage)
+        removeAsset = RemoveTherapyAssetUseCase(contextLoader, therapyAssetRepository, cleaner)
+        deleteDraft = DeleteTherapyDraftUseCase(therapyContentRepository, contextLoader, cleaner)
+        removeModule = RemoveTherapyModuleUseCase(therapyContentRepository, contextLoader, cleaner)
         getManagedDownload = GetManagedTherapyAssetDownloadUseCase(
             contextLoader = contextLoader,
             therapyAssetRepository = therapyAssetRepository,
@@ -170,6 +182,45 @@ class TherapyAssetLifecycleIntegrationTest {
         val assets = loadSession(fixture.sessionId).modules.single().assets
         assertEquals(1, assets.size)
         assertEquals(firstAssetId, assets.single().id)
+    }
+
+    @Test
+    fun `removing a file keeps it for other versions that use it`() = runBlocking {
+        val fixture = createDraftWithModule()
+        val request = confirmationRequest(fixture, FIRST_OBJECT_ID, FIRST_SHA256)
+        objectStorage.put(request)
+        val assetId = assertIs<ResultType.Success<TherapyAssetId>>(confirmUpload(AUTHOR_ID, request)).data
+        val asset = assertIs<ResultType.Success<TherapyAsset>>(therapyAssetRepository.getAsset(fixture.sessionId, assetId)).data
+
+        val other = createDraftWithModule()
+        assertIs<ResultType.Success<*>>(therapyAssetRepository.replaceAsset(other.sessionId, other.moduleId, asset.copy(id = null)))
+
+        assertIs<DataError.Forbidden>(
+            assertIs<ResultType.Failure<DataError>>(removeAsset(OTHER_AUTHOR_ID, fixture.sessionId, assetId)).error
+        )
+        assertEquals(
+            DataError.NotFound,
+            assertIs<ResultType.Failure<DataError>>(removeAsset(AUTHOR_ID, other.sessionId, assetId)).error,
+        )
+
+        assertIs<ResultType.Success<Unit>>(removeAsset(AUTHOR_ID, fixture.sessionId, assetId))
+        assertTrue(loadSession(fixture.sessionId).modules.single().assets.isEmpty())
+        assertTrue(objectStorage.deletedStorageKeys.isEmpty())
+
+        // Nobody uses the file once the other draft is gone.
+        assertIs<ResultType.Success<Unit>>(deleteDraft(AUTHOR_ID, other.sessionId))
+        assertEquals(setOf(request.storageKey), objectStorage.deletedStorageKeys)
+    }
+
+    @Test
+    fun `removing a step deletes its files`() = runBlocking {
+        val fixture = createDraftWithModule()
+        val request = confirmationRequest(fixture, FIRST_OBJECT_ID, FIRST_SHA256)
+        objectStorage.put(request)
+        assertIs<ResultType.Success<TherapyAssetId>>(confirmUpload(AUTHOR_ID, request))
+
+        assertIs<ResultType.Success<Unit>>(removeModule(AUTHOR_ID, fixture.sessionId, fixture.moduleId))
+        assertEquals(setOf(request.storageKey), objectStorage.deletedStorageKeys)
     }
 
     @Test
@@ -404,7 +455,10 @@ class TherapyAssetLifecycleIntegrationTest {
             )
         }
 
-        override suspend fun inspectObject(storageKey: String): ResultType<TherapyStoredObject, DataError> {
+        override suspend fun inspectObject(
+            storageKey: String,
+            expectedBytes: Long,
+        ): ResultType<TherapyStoredObject, DataError> {
             inspectedStorageKeys += storageKey
             return objects[storageKey]?.let { ResultType.Success(it) } ?: ResultType.Failure(DataError.NotFound)
         }

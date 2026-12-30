@@ -66,8 +66,6 @@ class RequestTherapyAssetUploadUseCase(
             TherapyAssetUploadSpecification(
                 storageKey = storageKey,
                 mimeType = request.mimeType.trim().lowercase(Locale.ROOT),
-                sizeBytes = request.sizeBytes,
-                sha256 = request.sha256.trim().lowercase(Locale.ROOT),
             )
         )
     }

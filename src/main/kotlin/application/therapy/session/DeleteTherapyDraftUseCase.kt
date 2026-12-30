@@ -1,5 +1,7 @@
 package com.simbiri.application.therapy.session
 
+import com.simbiri.application.therapy.asset.UnusedMediaCleaner
+import com.simbiri.application.therapy.asset.storageKeys
 import com.simbiri.application.therapy.context.TherapyContentContextLoader
 import com.simbiri.domain.model.common.TherapySessionId
 import com.simbiri.domain.model.common.UserId
@@ -12,6 +14,7 @@ import com.simbiri.domain.util.ResultType
 class DeleteTherapyDraftUseCase(
     private val therapyContentRepository: TherapyContentRepository,
     private val contextLoader: TherapyContentContextLoader,
+    private val unusedMediaCleaner: UnusedMediaCleaner,
 ) {
 
     suspend operator fun invoke(
@@ -39,6 +42,8 @@ class DeleteTherapyDraftUseCase(
                 return ResultType.Failure(error)
             }
 
-        return therapyContentRepository.deleteDraft(therapySessionId)
+        return therapyContentRepository.deleteDraft(therapySessionId).also { result ->
+            if (result is ResultType.Success) unusedMediaCleaner.clean(context.session.storageKeys)
+        }
     }
 }
