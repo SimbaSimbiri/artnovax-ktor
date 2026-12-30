@@ -17,5 +17,7 @@ data class PublishedTherapyModuleResponseDto(
     val estimatedDurationSeconds: Int,
     val isSkippable: Boolean,
     val isRepeatable: Boolean,
+    /** A YouTube video that belongs to the step. */
+    val videoUrl: String?,
     val assets: List<PublishedTherapyAssetResponseDto>,
 )

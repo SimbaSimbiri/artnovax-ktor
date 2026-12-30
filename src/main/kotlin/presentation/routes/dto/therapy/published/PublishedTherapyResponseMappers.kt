@@ -130,6 +130,7 @@ private fun TherapyModule.toPublishedResponseDto(): PublishedTherapyModuleRespon
         estimatedDurationSeconds = estimatedDurationSeconds,
         isSkippable = isSkippable,
         isRepeatable = isRepeatable,
+        videoUrl = videoUrl,
 
         assets = assets.sortedWith(
                 compareBy<TherapyAsset>(

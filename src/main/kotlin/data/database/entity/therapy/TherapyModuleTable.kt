@@ -28,6 +28,7 @@ object TherapyModuleTable : UUIDTable(
     val isSkippable = bool("is_skippable").default(false)
 
     val isRepeatable = bool("is_repeatable").default(true)
+    val videoUrl = varchar("video_url", 100).nullable()
 
     val createdAt = timestamp("created_at")
 

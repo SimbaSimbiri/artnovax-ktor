@@ -165,6 +165,7 @@ private fun TherapyModule.toManagedResponseDto():
 
         isSkippable = isSkippable,
         isRepeatable = isRepeatable,
+        videoUrl = videoUrl,
 
         assets =
             assets

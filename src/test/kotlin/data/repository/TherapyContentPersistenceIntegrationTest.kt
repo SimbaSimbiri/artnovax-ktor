@@ -142,6 +142,7 @@ class TherapyContentPersistenceIntegrationTest {
             module = openingModule.copy(
                 title = "Updated Opening Breath",
                 instructions = "Draw one slow line while breathing out.",
+                videoUrl = null,
             ),
         )
 
@@ -165,6 +166,7 @@ class TherapyContentPersistenceIntegrationTest {
 
         assertEquals(requestedOrder, reorderedSession.modules.mapNotNull(TherapyModule::id))
         assertEquals(listOf(0, 1, 2, 3), reorderedSession.modules.map(TherapyModule::orderIndex))
+        assertEquals(listOf(VIDEO, VIDEO, null, VIDEO), reorderedSession.modules.map(TherapyModule::videoUrl))
 
         val removeResult = repository.removeModule(
             therapySessionId = therapySessionId,
@@ -390,6 +392,7 @@ class TherapyContentPersistenceIntegrationTest {
         estimatedDurationSeconds = 60,
         isSkippable = false,
         isRepeatable = true,
+        videoUrl = VIDEO,
     )
 
     private fun resetDatabase() {
@@ -437,6 +440,7 @@ class TherapyContentPersistenceIntegrationTest {
     }
 
     companion object {
+        const val VIDEO = "https://www.youtube.com/watch?v=pY0Ldqwmz_Q"
         private val postgres =
             PostgreSQLContainer("postgres:16-alpine").withDatabaseName("artnovax_therapy_test")
             .withUsername("artnovax_test").withPassword("artnovax_test")

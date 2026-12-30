@@ -27,6 +27,7 @@ class TherapyModuleRequestMapperTest {
             estimatedDurationSeconds = 180,
             isSkippable = true,
             isRepeatable = false,
+            videoUrl = " https://youtu.be/pY0Ldqwmz_Q?t=5 ",
         )
 
         val result = request.toTherapyModuleOrFailure()
@@ -43,6 +44,7 @@ class TherapyModuleRequestMapperTest {
         assertEquals(180, module.estimatedDurationSeconds)
         assertTrue(module.isSkippable)
         assertEquals(false, module.isRepeatable)
+        assertEquals("https://www.youtube.com/watch?v=pY0Ldqwmz_Q", module.videoUrl)
         assertTrue(module.assets.isEmpty())
     }
 

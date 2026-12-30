@@ -18,6 +18,7 @@ data class TherapyModuleEntity(
 
     val isSkippable: Boolean,
     val isRepeatable: Boolean,
+    val videoUrl: String?,
 
     val createdAt: Instant,
     val updatedAt: Instant,

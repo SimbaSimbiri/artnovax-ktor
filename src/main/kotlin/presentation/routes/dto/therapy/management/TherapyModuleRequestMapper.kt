@@ -3,6 +3,7 @@ package com.simbiri.presentation.routes.dto.therapy.management
 import com.simbiri.domain.model.common.TherapyModuleId
 import com.simbiri.domain.model.therapy.TherapyModality
 import com.simbiri.domain.model.therapy.TherapyModule
+import com.simbiri.domain.model.therapy.YouTubeVideo
 import com.simbiri.domain.util.DataError
 import com.simbiri.domain.util.ResultType
 import com.simbiri.presentation.utils.therapy.parseTherapyModuleIdOrFailure
@@ -27,6 +28,7 @@ fun CreateTherapyModuleRequestDto.toTherapyModuleOrFailure(): ResultType<Therapy
             estimatedDurationSeconds = estimatedDurationSeconds,
             isSkippable = isSkippable,
             isRepeatable = isRepeatable,
+            videoUrl = videoUrl.normalizedVideoUrl(),
             assets = emptyList(),
             createdAt = null,
             updatedAt = null,
@@ -58,6 +60,7 @@ fun UpdateTherapyModuleRequestDto.toTherapyModuleOrFailure(
             estimatedDurationSeconds = estimatedDurationSeconds,
             isSkippable = isSkippable,
             isRepeatable = isRepeatable,
+            videoUrl = videoUrl.normalizedVideoUrl(),
             assets = emptyList(),
             createdAt = null,
             updatedAt = null,
@@ -86,6 +89,10 @@ fun ReorderTherapyModulesRequestDto.toTherapyModuleIdsOrFailure():
 
     return ResultType.Success(parsedIds)
 }
+
+/** Keeps an unknown address, so that the policy can explain what is wrong. */
+private fun String?.normalizedVideoUrl(): String? =
+    this?.trim()?.takeIf(String::isNotEmpty)?.let { YouTubeVideo.normalizeOrNull(it) ?: it }
 
 private fun parseTherapyModalityOrFailure(
     rawModality: String,

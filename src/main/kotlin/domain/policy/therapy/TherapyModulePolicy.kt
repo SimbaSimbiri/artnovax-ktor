@@ -4,6 +4,7 @@ import com.simbiri.domain.model.therapy.TherapyAssetRole
 import com.simbiri.domain.model.therapy.TherapyMediaType
 import com.simbiri.domain.model.therapy.TherapyModality
 import com.simbiri.domain.model.therapy.TherapyModule
+import com.simbiri.domain.model.therapy.YouTubeVideo
 import com.simbiri.domain.util.DataError
 
 /**
@@ -98,6 +99,17 @@ object TherapyModulePolicy {
                     value = module.estimatedDurationSeconds,
                     reason = "A module cannot exceed " +
                             "$MAX_DURATION_SECONDS seconds."
+                )
+            }
+
+            module.videoUrl != null &&
+                    YouTubeVideo.normalizeOrNull(module.videoUrl) !=
+                    module.videoUrl -> {
+                validationError(
+                    field = "videoUrl",
+                    value = module.videoUrl,
+                    reason = "Only links to a single YouTube video are " +
+                            "allowed."
                 )
             }
 
@@ -227,6 +239,7 @@ object TherapyModulePolicy {
             }
 
             module.modality == TherapyModality.GUIDED_VIDEO &&
+                    module.videoUrl == null &&
                     !hasPrimaryMedia(
                         module = module,
                         mediaType = TherapyMediaType.VIDEO,
@@ -236,8 +249,8 @@ object TherapyModulePolicy {
                     value = module.assets.map { asset ->
                         asset.role to asset.mediaType
                     },
-                    reason = "A GUIDED_VIDEO module requires a primary " +
-                            "video asset."
+                    reason = "A GUIDED_VIDEO module requires a YouTube " +
+                            "video or a primary video asset."
                 )
             }
 

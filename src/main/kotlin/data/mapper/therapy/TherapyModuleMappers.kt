@@ -22,6 +22,7 @@ fun TherapyModuleEntity.toDomain(
     estimatedDurationSeconds = estimatedDurationSeconds,
     isSkippable = isSkippable,
     isRepeatable = isRepeatable,
+    videoUrl = videoUrl,
     assets = assets,
     createdAt = createdAt,
     updatedAt = updatedAt,
@@ -42,6 +43,7 @@ fun TherapyModule.toEntity(
     estimatedDurationSeconds = estimatedDurationSeconds,
     isSkippable = isSkippable,
     isRepeatable = isRepeatable,
+    videoUrl = videoUrl,
     createdAt = createdAt ?: now,
     updatedAt = now,
 )

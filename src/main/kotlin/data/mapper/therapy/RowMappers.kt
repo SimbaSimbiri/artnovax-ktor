@@ -48,6 +48,7 @@ fun ResultRow.toTherapyModuleEntity(): TherapyModuleEntity =
             this[TherapyModuleTable.isSkippable],
         isRepeatable =
             this[TherapyModuleTable.isRepeatable],
+        videoUrl = this[TherapyModuleTable.videoUrl],
         createdAt = this[TherapyModuleTable.createdAt],
         updatedAt = this[TherapyModuleTable.updatedAt],
     )
