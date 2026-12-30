@@ -25,6 +25,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.util.UUID
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
@@ -55,12 +56,14 @@ class TherapyVersioningIntegrationTest : ApiPostgresTest() {
         assertEquals(original.modules.map { it.title }, draft.modules.map { it.title })
         assertNotEquals(original.modules.first().id, draft.modules.first().id)
         assertEquals(COVER_KEY, draft.coverAsset?.storageKey)
+        assertEquals(listOf(VIDEO, null, null), draft.modules.map { it.videoUrl })
 
         // The original remains available until its replacement is published.
         expect(HttpStatusCode.OK, HttpMethod.Get, "/therapy-sessions/${first.value}", actor = null)
         publish(second, author, publisher)
         expect(HttpStatusCode.NotFound, HttpMethod.Get, "/therapy-sessions/${first.value}", actor = null)
-        expect(HttpStatusCode.OK, HttpMethod.Get, "/therapy-sessions/${second.value}", actor = null)
+        val shown = expect(HttpStatusCode.OK, HttpMethod.Get, "/therapy-sessions/${second.value}", actor = null)
+        assertContains(shown, VIDEO)
         assertEquals(TherapyContentStatus.ARCHIVED, load(first).status)
     }
 
@@ -114,6 +117,7 @@ class TherapyVersioningIntegrationTest : ApiPostgresTest() {
                     whyThisHelps = "Slow movement can support grounding.",
                     modality = TherapyModality.DRAWING,
                     estimatedDurationSeconds = 180,
+                    videoUrl = VIDEO.takeIf { index == 0 },
                 )
             },
         )
@@ -149,5 +153,6 @@ class TherapyVersioningIntegrationTest : ApiPostgresTest() {
 
     private companion object {
         const val COVER_KEY = "first-cover"
+        const val VIDEO = "https://www.youtube.com/watch?v=pY0Ldqwmz_Q"
     }
 }

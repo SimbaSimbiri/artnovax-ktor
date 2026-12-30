@@ -18,4 +18,6 @@ data class UpdateTherapyModuleRequestDto(
     val estimatedDurationSeconds: Int,
     val isSkippable: Boolean = false,
     val isRepeatable: Boolean = true,
+    /** Any usual link to a YouTube video. */
+    val videoUrl: String? = null,
 )

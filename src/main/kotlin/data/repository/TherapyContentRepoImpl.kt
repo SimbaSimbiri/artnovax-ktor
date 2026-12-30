@@ -516,6 +516,7 @@ class TherapyContentRepoImpl(
                     row[estimatedDurationSeconds] = module.estimatedDurationSeconds
                     row[isSkippable] = module.isSkippable
                     row[isRepeatable] = module.isRepeatable
+                    row[videoUrl] = module.videoUrl
                     row[updatedAt] = now
                 }
 
@@ -1246,6 +1247,7 @@ class TherapyContentRepoImpl(
             row[estimatedDurationSeconds] = moduleEntity.estimatedDurationSeconds
             row[isSkippable] = moduleEntity.isSkippable
             row[isRepeatable] = moduleEntity.isRepeatable
+            row[videoUrl] = moduleEntity.videoUrl
             row[createdAt] = moduleEntity.createdAt
             row[updatedAt] = moduleEntity.updatedAt
         }

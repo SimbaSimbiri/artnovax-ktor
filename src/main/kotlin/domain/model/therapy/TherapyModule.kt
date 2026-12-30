@@ -49,6 +49,9 @@ data class TherapyModule(
     val isSkippable: Boolean = false,
     val isRepeatable: Boolean = true,
 
+    /** A YouTube video in the form of YouTubeVideo, shown with the step. */
+    val videoUrl: String? = null,
+
     val assets: List<TherapyAsset> = emptyList(),
 
     val createdAt: Timestamp? = null,

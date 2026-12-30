@@ -20,6 +20,7 @@ data class ManagedTherapyModuleResponseDto(
 
     val isSkippable: Boolean,
     val isRepeatable: Boolean,
+    val videoUrl: String?,
 
     val assets: List<ManagedTherapyAssetResponseDto>,
 
