@@ -58,7 +58,7 @@ class RegisterUserUseCase(
             )
         }
 
-        UserPolicy.validateForUpsert(
+        UserPolicy.validateForCreation(
                 user = user,
                 today = LocalDate.now(clock),
             )?.let { error ->

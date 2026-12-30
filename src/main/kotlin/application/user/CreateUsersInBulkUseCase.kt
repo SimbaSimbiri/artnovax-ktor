@@ -44,7 +44,7 @@ class CreateUsersInBulkUseCase(
                 )
             }
 
-            UserPolicy.validateForUpsert(
+            UserPolicy.validateForCreation(
                 user = user,
                 today = today,
             )?.let { validationError ->

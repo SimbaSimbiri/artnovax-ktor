@@ -17,6 +17,7 @@ import org.jetbrains.exposed.sql.transactions.transaction
 import org.jetbrains.exposed.sql.update
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -91,6 +92,18 @@ class EmailVerificationIntegrationTest : ApiPostgresTest() {
     }
 
     @Test
+    fun `only people aged 18 to 30 can register, but profiles stay editable`() = api {
+        listOf(17L, 31L).forEach { age ->
+            expect(HttpStatusCode.BadRequest, HttpMethod.Post, "/auth/register", null, registration(age = age))
+        }
+        val user = register()
+        expect(
+            HttpStatusCode.OK, HttpMethod.Put, "/me", user,
+            """{"firstName":"New","lastName":"Name","birthDate":"1990-01-01"}""",
+        )
+    }
+
+    @Test
     fun `profile edits keep the verification and deletion removes codes`() = api {
         val user = register()
         confirm(HttpStatusCode.NoContent, user, codeIn(nextEmail()))
@@ -117,9 +130,9 @@ class EmailVerificationIntegrationTest : ApiPostgresTest() {
         return UUID.fromString(Json.parseToJsonElement(body).jsonObject.getValue("userId").jsonPrimitive.content)
     }
 
-    private fun registration(password: String = PASSWORD) =
+    private fun registration(password: String = PASSWORD, age: Long = 25) =
         """{"accountName":"new_person","emailAddress":"$EMAIL","password":"$password",""" +
-                """"firstName":"New","lastName":"Person","birthDate":"1990-01-01"}"""
+                """"firstName":"New","lastName":"Person","birthDate":"${LocalDate.now().minusYears(age)}"}"""
 
     private suspend fun ApplicationTestBuilder.confirm(status: HttpStatusCode, user: UUID, code: String) {
         expect(status, HttpMethod.Post, "$VERIFICATION/confirm", user, """{"code":"$code"}""")

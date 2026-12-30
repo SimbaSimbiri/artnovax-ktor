@@ -1,6 +1,7 @@
 package com.simbiri.domain.policy.user
 
 import com.simbiri.domain.model.user.User
+import com.simbiri.domain.model.user.UserType
 import com.simbiri.domain.util.DataError
 import java.time.LocalDate
 
@@ -19,9 +20,31 @@ object UserPolicy {
     private const val MIN_ACCOUNT_NAME_LENGTH = 3
     private const val MAX_ACCOUNT_NAME_LENGTH = 50
     private const val MIN_AGE_YEARS = 18L
+    private const val MAX_AGE_YEARS_TO_JOIN = 30L
 
     private val EMAIL_REGEX =
         Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+
+    /**
+     * Like [validateForUpsert], but also with the rules that only count when
+     * joining. Users who turn older later keep their account, and staff may
+     * have any age from 18.
+     */
+    fun validateForCreation(
+        user: User,
+        today: LocalDate,
+    ): DataError.ValidationError? {
+        validateForUpsert(user, today)?.let { return it }
+
+        val isTooOld = !user.birthDate.isAfter(today.minusYears(MAX_AGE_YEARS_TO_JOIN + 1))
+        if (user.type != UserType.REGULAR || !isTooOld) return null
+
+        return validationError(
+            field = "birthDate",
+            value = user.birthDate.toString(),
+            reason = "New users must be at most $MAX_AGE_YEARS_TO_JOIN years old."
+        )
+    }
 
     /**
      * Returns the first domain validation error, or null when the
