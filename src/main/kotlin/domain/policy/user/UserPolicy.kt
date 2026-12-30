@@ -18,6 +18,7 @@ object UserPolicy {
 
     private const val MIN_ACCOUNT_NAME_LENGTH = 3
     private const val MAX_ACCOUNT_NAME_LENGTH = 50
+    private const val MIN_AGE_YEARS = 18L
 
     private val EMAIL_REGEX =
         Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
@@ -86,6 +87,14 @@ object UserPolicy {
                     field = "birthDate",
                     value = user.birthDate.toString(),
                     reason = "Birth date cannot be in the future."
+                )
+            }
+
+            user.birthDate.isAfter(today.minusYears(MIN_AGE_YEARS)) -> {
+                validationError(
+                    field = "birthDate",
+                    value = user.birthDate.toString(),
+                    reason = "Users must be at least $MIN_AGE_YEARS years old."
                 )
             }
 
