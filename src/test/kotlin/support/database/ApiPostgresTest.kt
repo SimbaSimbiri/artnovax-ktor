@@ -26,9 +26,11 @@ import com.simbiri.domain.repository.AuthenticationCredentialMutationRepository
 import com.simbiri.domain.repository.AuthenticationCredentialRepository
 import com.simbiri.domain.repository.CommunityRepository
 import com.simbiri.data.repository.EmailCodeRepoImpl
+import com.simbiri.data.repository.StaffInvitationRepoImpl
 import com.simbiri.domain.email.EmailMessage
 import com.simbiri.domain.email.EmailSender
 import com.simbiri.domain.repository.EmailCodeRepository
+import com.simbiri.domain.repository.StaffInvitationRepository
 import com.simbiri.domain.security.PasswordHasher
 import com.simbiri.domain.util.ResultType
 import kotlinx.coroutines.channels.Channel
@@ -77,7 +79,7 @@ abstract class ApiPostgresTest {
     @Before
     fun clearDatabase() {
         transaction(database) {
-            exec("TRUNCATE users, communities, therapy_sessions, crisis_resources CASCADE")
+            exec("TRUNCATE users, communities, therapy_sessions, crisis_resources, staff_invitations CASCADE")
         }
     }
 
@@ -96,6 +98,7 @@ abstract class ApiPostgresTest {
                     single<PasswordHasher> { Argon2PasswordHasher() }
                     single<UserRegistrationRepository> { UserRegistrationRepoImpl(database, clock = get()) }
                     single<EmailCodeRepository> { EmailCodeRepoImpl(database) }
+                    single<StaffInvitationRepository> { StaffInvitationRepoImpl(database) }
                     single<EmailSender> { emailSender }
                     single<AnalyticsRepository> { AnalyticsRepoImpl(database) }
                     single<CrisisResourceRepository> { CrisisResourceRepoImpl(database) }

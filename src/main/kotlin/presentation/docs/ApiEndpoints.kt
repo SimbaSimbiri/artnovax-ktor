@@ -17,6 +17,8 @@ import com.simbiri.presentation.routes.dto.auth.PasswordResetRequestDto
 import com.simbiri.presentation.routes.dto.auth.RefreshTokenRequestDto
 import com.simbiri.presentation.routes.dto.auth.RegisterUserRequestDto
 import com.simbiri.presentation.routes.dto.auth.RegisterUserResponseDto
+import com.simbiri.presentation.routes.dto.auth.StaffInvitationDto
+import com.simbiri.presentation.routes.dto.auth.StaffInvitationRequestDto
 import com.simbiri.presentation.routes.dto.community.CommunityJoinRequestResponseDto
 import com.simbiri.presentation.routes.dto.community.CommunityMemberResponseDto
 import com.simbiri.presentation.routes.dto.community.CommunityMemberRoleUpdateDto
@@ -89,7 +91,7 @@ val API_ENDPOINTS: List<Endpoint> = listOf(
     // Authentication
     Endpoint(
         "Authentication", Post, "/auth/register",
-        "Create a regular user account",
+        "Create an account for someone aged 18 to 30, or for invited staff",
         access = Access.PUBLIC,
         request = describe<RegisterUserRequestDto>(),
         success = HttpStatusCode.Created,
@@ -319,6 +321,23 @@ val API_ENDPOINTS: List<Endpoint> = listOf(
         "Users", Put, "/management/users/{userId}/type",
         "Change a user's type (administrators): 0 regular, 1 post moderator, 2 events moderator, 3 psychologist, 4 administrator, 5 developer",
         request = describe<UserTypeAssignmentDto>(),
+        success = HttpStatusCode.NoContent,
+    ),
+    Endpoint(
+        "Users", Get, "/management/invitations",
+        "Staff invitations that still work (administrators)",
+        response = describe<List<StaffInvitationDto>>(),
+    ),
+    Endpoint(
+        "Users", Post, "/management/invitations",
+        "Email a code for registering as staff (administrators), with the same type codes from 1 to 5",
+        request = describe<StaffInvitationRequestDto>(),
+        success = HttpStatusCode.Created,
+        response = describe<StaffInvitationDto>(),
+    ),
+    Endpoint(
+        "Users", Delete, "/management/invitations/{invitationId}",
+        "Withdraw a staff invitation",
         success = HttpStatusCode.NoContent,
     ),
 

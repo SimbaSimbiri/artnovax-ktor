@@ -7,6 +7,8 @@ import com.simbiri.application.auth.LogoutAllDevicesUseCase
 import com.simbiri.application.auth.LogoutCurrentDeviceUseCase
 import com.simbiri.application.auth.ProvisionAuthenticationCredentialUseCase
 import com.simbiri.application.auth.RefreshAccessTokenUseCase
+import com.simbiri.application.auth.CheckStaffInvitationUseCase
+import com.simbiri.application.auth.ManageStaffInvitationsUseCase
 import com.simbiri.application.auth.RegisterUserUseCase
 import com.simbiri.application.auth.ValidateAccessTokenSessionUseCase
 import com.simbiri.application.account.*
@@ -73,6 +75,8 @@ val applicationModule = module {
     singleOf(::ProvisionAuthenticationCredentialUseCase)
     singleOf(::AuthenticateUserUseCase)
     singleOf(::RegisterUserUseCase)
+    singleOf(::CheckStaffInvitationUseCase)
+    singleOf(::ManageStaffInvitationsUseCase)
     singleOf(::ChangeCurrentUserPasswordUseCase)
     singleOf(::LogoutAllDevicesUseCase)
     singleOf(::LogoutCurrentDeviceUseCase)

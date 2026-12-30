@@ -149,8 +149,9 @@ The application uses typed values such as `UserId` and `UserType` instead of pas
 GitHub runs both suites for every pull request. When an endpoint changes, update
 `API_ENDPOINTS`; a test fails until the documentation matches the routes.
 
-New accounts are always regular users. The first administrator has to be set in the
-database (`user_type = 4`); administrators can then change other users through the API.
+New accounts are regular users aged 18 to 30. The first administrator has to be set in the
+database (`user_type = 4`); administrators can then change other users through the API, and
+invite staff, who may have any age from 18.
 
 ---
 

@@ -11,6 +11,7 @@ import com.simbiri.domain.repository.ContentReportRepository
 import com.simbiri.domain.repository.CrisisResourceRepository
 import com.simbiri.domain.repository.EmotionReadingRepository
 import com.simbiri.domain.repository.EmailCodeRepository
+import com.simbiri.domain.repository.StaffInvitationRepository
 import com.simbiri.domain.repository.AuthenticationCredentialMutationRepository
 import com.simbiri.domain.repository.AuthenticationCredentialRepository
 import com.simbiri.domain.repository.CommunityRepository
@@ -80,6 +81,7 @@ private val stubInfrastructureModule = module {
     single { unusedStub<CommunityRepository>() }
     single { unusedStub<AccountRepository>() }
     single { unusedStub<EmailCodeRepository>() }
+    single { unusedStub<StaffInvitationRepository>() }
     single { unusedStub<EmailSender>() }
     single { unusedStub<AnalyticsRepository>() }
     single { unusedStub<CrisisResourceRepository>() }

@@ -5,7 +5,8 @@ import kotlinx.serialization.Serializable
 /**
  * Safe public account-registration request.
  *
- * Role, active status, and social links are intentionally not accepted.
+ * Role, active status, and social links are intentionally not accepted. Staff
+ * get their role from the invitation that belongs to invitationCode.
  */
 @Serializable
 data class RegisterUserRequestDto(
@@ -25,4 +26,6 @@ data class RegisterUserRequestDto(
     val emailOptIn: Boolean = false,
     val isPrivate: Boolean = true,
     val isAnonymous: Boolean = false,
+
+    val invitationCode: String? = null,
 )

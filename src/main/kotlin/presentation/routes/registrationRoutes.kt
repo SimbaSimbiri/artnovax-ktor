@@ -25,6 +25,7 @@ import io.ktor.server.routing.Route
 internal typealias RegisterUserHandler = suspend (
     user: User,
     password: CharArray,
+    invitationCode: String?,
 ) -> ResultType<UserId, DataError>
 
 /**
@@ -35,16 +36,7 @@ fun Route.registrationRoutes(
     sendEmailVerificationUseCase: SendEmailVerificationUseCase,
 ) {
     registrationRoutes(
-        registerUser = {
-                user,
-                password,
-            ->
-
-            registerUserUseCase(
-                user = user,
-                password = password,
-            )
-        },
+        registerUser = { user, password, invitationCode -> registerUserUseCase(user, password, invitationCode) },
         onRegistered = { userId ->
             // The user can request another code if this one does not arrive.
             launchInBackground("Verification email") {
@@ -61,7 +53,8 @@ fun Route.registrationRoutes(
 }
 
 /**
- * Creates a REGULAR user and password credential atomically.
+ * Creates a user and password credential atomically. Only users without an
+ * invitation still have to confirm their email address.
  */
 internal fun Route.registrationRoutes(
     registerUser: RegisterUserHandler,
@@ -89,9 +82,10 @@ internal fun Route.registrationRoutes(
             when (val result = registerUser(
                 user,
                 workingPassword,
+                request.invitationCode,
             )) {
                 is ResultType.Success -> {
-                    onRegistered(result.data)
+                    if (request.invitationCode == null) onRegistered(result.data)
 
                     call.respond(
                         status = HttpStatusCode.Created,

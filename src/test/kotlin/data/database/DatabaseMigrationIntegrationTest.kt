@@ -4,6 +4,7 @@ import com.simbiri.data.database.entity.auth.AuthenticationCredentialTable
 import com.simbiri.data.database.entity.auth.EmailVerificationCodeTable
 import com.simbiri.data.database.entity.auth.PasswordResetCodeTable
 import com.simbiri.data.database.entity.auth.RefreshSessionTable
+import com.simbiri.data.database.entity.auth.StaffInvitationTable
 import com.simbiri.data.database.entity.community.CommunityJoinRequestTable
 import com.simbiri.data.database.entity.community.CommunityMemberTable
 import com.simbiri.data.database.entity.community.CommunitySocialLinkTable
@@ -99,6 +100,7 @@ class DatabaseMigrationIntegrationTest {
                 ReminderSettingsTable,
                 CrisisResourceTable,
                 ContentReportTable,
+                StaffInvitationTable,
                 withLogs = false,
             )
         }

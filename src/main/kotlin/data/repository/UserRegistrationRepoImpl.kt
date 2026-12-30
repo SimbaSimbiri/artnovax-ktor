@@ -1,16 +1,22 @@
 package com.simbiri.data.repository
 
 import com.simbiri.data.database.entity.auth.AuthenticationCredentialTable
+import com.simbiri.data.database.entity.auth.StaffInvitationTable
 import com.simbiri.data.database.entity.user.UserTable
 import com.simbiri.data.database.utils.dbQuery
 import com.simbiri.data.mapper.user.toEntity
 import com.simbiri.data.repository.util.databaseError
+import com.simbiri.domain.model.auth.AcceptedInvitation
 import com.simbiri.domain.model.auth.UserRegistration
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.repository.UserRegistrationRepository
 import com.simbiri.domain.util.DataError
 import com.simbiri.domain.util.ResultType
 import org.jetbrains.exposed.sql.Database
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.greater
+import org.jetbrains.exposed.sql.and
+import org.jetbrains.exposed.sql.deleteWhere
 import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.lowerCase
 import org.jetbrains.exposed.sql.selectAll
@@ -66,6 +72,13 @@ class UserRegistrationRepoImpl(
                     )
                 }
 
+                val invitation = registration.invitation
+
+                if (invitation != null && !useUp(invitation, now)) {
+                    return@dbQuery ResultType.Failure(
+                        DataError.ValidationError("The invitation code was used, withdrawn, or replaced.")
+                    )
+                }
 
                 UserTable.insert { row ->
                     row[UserTable.id] = userEntity.id
@@ -84,6 +97,7 @@ class UserRegistrationRepoImpl(
                     row[isAnonymous] = userEntity.isAnonymous
                     row[showSocialLinks] = userEntity.showSocialLinks
                     row[isActive] = userEntity.isActive
+                    row[emailVerifiedAt] = userEntity.emailVerifiedAt
                     row[createdAt] = userEntity.createdAt
                     row[updatedAt] = userEntity.updatedAt
                 }
@@ -114,4 +128,16 @@ class UserRegistrationRepoImpl(
             )
         }
     }
+
+    /**
+     * Of several simultaneous registrations, only one succeeds.
+     */
+    private fun useUp(
+        invitation: AcceptedInvitation,
+        now: Instant,
+    ): Boolean = StaffInvitationTable.deleteWhere {
+        (emailAddress eq invitation.emailAddress) and
+                (codeHash eq invitation.codeHash) and
+                (expiresAt greater now)
+    } == 1
 }
