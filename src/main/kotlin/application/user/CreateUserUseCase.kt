@@ -34,7 +34,7 @@ class CreateUserUseCase(private val userRepository: UserRepository, private val 
             )
         }
 
-        UserPolicy.validateForUpsert(user = user, today = LocalDate.now(clock))?.let { validationError ->
+        UserPolicy.validateForCreation(user = user, today = LocalDate.now(clock))?.let { validationError ->
             return ResultType.Failure(validationError)
         }
 
