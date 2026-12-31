@@ -3,6 +3,7 @@ package com.simbiri.presentation.routes.dto.therapy.management
 import com.simbiri.domain.model.therapy.TherapyAsset
 import com.simbiri.domain.model.therapy.TherapyModule
 import com.simbiri.domain.model.therapy.TherapySession
+import com.simbiri.presentation.routes.dto.therapy.toDto
 
 /**
  * Maps a persisted therapy session to its compact management response.
@@ -166,6 +167,7 @@ private fun TherapyModule.toManagedResponseDto():
         isSkippable = isSkippable,
         isRepeatable = isRepeatable,
         videoUrl = videoUrl,
+        breathing = breathing?.toDto(),
 
         assets =
             assets

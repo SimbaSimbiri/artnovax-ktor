@@ -1,5 +1,6 @@
 package com.simbiri.presentation.routes.dto.therapy.management
 
+import com.simbiri.presentation.routes.dto.therapy.BreathingGuideDto
 import kotlinx.serialization.Serializable
 
 /**
@@ -21,6 +22,7 @@ data class ManagedTherapyModuleResponseDto(
     val isSkippable: Boolean,
     val isRepeatable: Boolean,
     val videoUrl: String?,
+    val breathing: BreathingGuideDto?,
 
     val assets: List<ManagedTherapyAssetResponseDto>,
 

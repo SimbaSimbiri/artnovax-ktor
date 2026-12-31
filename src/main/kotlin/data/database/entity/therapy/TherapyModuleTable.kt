@@ -29,6 +29,7 @@ object TherapyModuleTable : UUIDTable(
 
     val isRepeatable = bool("is_repeatable").default(true)
     val videoUrl = varchar("video_url", 100).nullable()
+    val breathingGuide = varchar("breathing_guide", 32).nullable()
 
     val createdAt = timestamp("created_at")
 

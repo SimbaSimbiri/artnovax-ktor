@@ -52,6 +52,9 @@ data class TherapyModule(
     /** A YouTube video in the form of YouTubeVideo, shown with the step. */
     val videoUrl: String? = null,
 
+    /** Only for BREATHING. Apps choose a rhythm when it is missing. */
+    val breathing: BreathingGuide? = null,
+
     val assets: List<TherapyAsset> = emptyList(),
 
     val createdAt: Timestamp? = null,

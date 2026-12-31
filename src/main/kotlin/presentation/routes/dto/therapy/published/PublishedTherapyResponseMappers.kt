@@ -4,6 +4,7 @@ import com.simbiri.domain.model.therapy.TherapyAsset
 import com.simbiri.domain.model.therapy.TherapyContentStatus
 import com.simbiri.domain.model.therapy.TherapyModule
 import com.simbiri.domain.model.therapy.TherapySession
+import com.simbiri.presentation.routes.dto.therapy.toDto
 
 /**
  * Maps a persisted published session to its compact catalogue response.
@@ -131,6 +132,7 @@ private fun TherapyModule.toPublishedResponseDto(): PublishedTherapyModuleRespon
         isSkippable = isSkippable,
         isRepeatable = isRepeatable,
         videoUrl = videoUrl,
+        breathing = breathing?.toDto(),
 
         assets = assets.sortedWith(
                 compareBy<TherapyAsset>(

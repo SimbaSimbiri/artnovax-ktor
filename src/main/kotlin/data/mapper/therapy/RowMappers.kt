@@ -49,6 +49,7 @@ fun ResultRow.toTherapyModuleEntity(): TherapyModuleEntity =
         isRepeatable =
             this[TherapyModuleTable.isRepeatable],
         videoUrl = this[TherapyModuleTable.videoUrl],
+        breathingGuide = this[TherapyModuleTable.breathingGuide],
         createdAt = this[TherapyModuleTable.createdAt],
         updatedAt = this[TherapyModuleTable.updatedAt],
     )

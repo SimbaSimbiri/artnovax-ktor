@@ -214,6 +214,7 @@ object TherapyAssetPolicy {
                     asset.role in setOf(
                 TherapyAssetRole.SESSION_COVER,
                 TherapyAssetRole.PRIMARY_MEDIA,
+                TherapyAssetRole.OUTLINE,
             )
 
         if (
@@ -223,7 +224,7 @@ object TherapyAssetPolicy {
             return validationError(
                 field = "altText",
                 value = asset.altText,
-                reason = "Published cover and primary image assets " +
+                reason = "Published covers, primary images and outlines " +
                         "require alternative text."
             )
         }
@@ -236,6 +237,7 @@ object TherapyAssetPolicy {
     ): Boolean =
         when (asset.role) {
             TherapyAssetRole.SESSION_COVER,
+            TherapyAssetRole.OUTLINE,
             TherapyAssetRole.BACKGROUND_IMAGE ->
                 asset.mediaType == TherapyMediaType.IMAGE
 
