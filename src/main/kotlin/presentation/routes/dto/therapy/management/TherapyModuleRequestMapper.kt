@@ -6,6 +6,7 @@ import com.simbiri.domain.model.therapy.TherapyModule
 import com.simbiri.domain.model.therapy.YouTubeVideo
 import com.simbiri.domain.util.DataError
 import com.simbiri.domain.util.ResultType
+import com.simbiri.presentation.routes.dto.therapy.toDomain
 import com.simbiri.presentation.utils.therapy.parseTherapyModuleIdOrFailure
 import java.util.Locale
 import kotlin.enums.enumEntries
@@ -29,6 +30,7 @@ fun CreateTherapyModuleRequestDto.toTherapyModuleOrFailure(): ResultType<Therapy
             isSkippable = isSkippable,
             isRepeatable = isRepeatable,
             videoUrl = videoUrl.normalizedVideoUrl(),
+            breathing = breathing?.toDomain(),
             assets = emptyList(),
             createdAt = null,
             updatedAt = null,
@@ -61,6 +63,7 @@ fun UpdateTherapyModuleRequestDto.toTherapyModuleOrFailure(
             isSkippable = isSkippable,
             isRepeatable = isRepeatable,
             videoUrl = videoUrl.normalizedVideoUrl(),
+            breathing = breathing?.toDomain(),
             assets = emptyList(),
             createdAt = null,
             updatedAt = null,

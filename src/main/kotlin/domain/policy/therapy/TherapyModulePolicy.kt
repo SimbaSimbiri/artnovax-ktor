@@ -1,5 +1,6 @@
 package com.simbiri.domain.policy.therapy
 
+import com.simbiri.domain.model.therapy.BreathingGuide
 import com.simbiri.domain.model.therapy.TherapyAssetRole
 import com.simbiri.domain.model.therapy.TherapyMediaType
 import com.simbiri.domain.model.therapy.TherapyModality
@@ -110,6 +111,27 @@ object TherapyModulePolicy {
                     value = module.videoUrl,
                     reason = "Only links to a single YouTube video are " +
                             "allowed."
+                )
+            }
+
+            module.breathing != null &&
+                    module.modality != TherapyModality.BREATHING -> {
+                validationError(
+                    field = "breathing",
+                    value = module.modality,
+                    reason = "Only BREATHING modules can have a breathing " +
+                            "guide."
+                )
+            }
+
+            module.breathing?.let(::hasSafeTimes) == false -> {
+                validationError(
+                    field = "breathing",
+                    value = module.breathing.encoded(),
+                    reason = "Allowed seconds: inhale " +
+                            "${BreathingGuide.INHALE_SECONDS}, hold and rest " +
+                            "${BreathingGuide.HOLD_SECONDS}, exhale " +
+                            "${BreathingGuide.EXHALE_SECONDS}."
                 )
             }
 
@@ -305,6 +327,14 @@ object TherapyModulePolicy {
 
         return null
     }
+
+    private fun hasSafeTimes(
+        guide: BreathingGuide,
+    ): Boolean =
+        guide.inhaleSeconds in BreathingGuide.INHALE_SECONDS &&
+                guide.holdSeconds in BreathingGuide.HOLD_SECONDS &&
+                guide.exhaleSeconds in BreathingGuide.EXHALE_SECONDS &&
+                guide.restSeconds in BreathingGuide.HOLD_SECONDS
 
     private fun hasPrimaryMedia(
         module: TherapyModule,

@@ -6,6 +6,9 @@ package com.simbiri.domain.model.therapy
 enum class TherapyAssetRole {
     SESSION_COVER,
     PRIMARY_MEDIA,
+
+    /** Lines on the page that the user paints in. */
+    OUTLINE,
     BACKGROUND_AUDIO,
     BACKGROUND_VIDEO,
     BACKGROUND_IMAGE,

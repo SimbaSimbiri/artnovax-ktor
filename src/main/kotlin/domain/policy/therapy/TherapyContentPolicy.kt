@@ -3,6 +3,7 @@ package com.simbiri.domain.policy.therapy
 import com.simbiri.domain.model.therapy.TherapyAsset
 import com.simbiri.domain.model.therapy.TherapyAssetRole
 import com.simbiri.domain.model.therapy.TherapyContentStatus
+import com.simbiri.domain.model.therapy.TherapyContraindication
 import com.simbiri.domain.model.therapy.TherapySession
 import com.simbiri.domain.util.DataError
 
@@ -472,6 +473,19 @@ object TherapyContentPolicy {
                         nestedError = nestedError,
                     )
                 }
+        }
+
+        // Holding the breath is not suitable for everyone, so users must be warned.
+        if (
+            session.modules.any { it.breathing?.includesHolding == true } &&
+            TherapyContraindication.BREATH_HOLDING !in session.contraindications
+        ) {
+            return validationError(
+                field = "contraindications",
+                value = session.contraindications,
+                reason = "Sessions with a breathing guide that includes " +
+                        "holding require BREATH_HOLDING."
+            )
         }
 
         return null

@@ -70,6 +70,7 @@ class DatabaseMigrationIntegrationTest {
             exec("ALTER TABLE users DROP COLUMN email_verified_at")
             exec("ALTER TABLE communities DROP COLUMN show_social_links")
             exec("ALTER TABLE therapy_modules DROP COLUMN video_url")
+            exec("ALTER TABLE therapy_modules DROP COLUMN breathing_guide")
             seedSocialPlatforms()
             SocialPlatformTable.selectAll().count()
         }

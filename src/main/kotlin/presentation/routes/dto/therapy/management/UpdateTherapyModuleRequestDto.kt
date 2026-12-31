@@ -1,5 +1,6 @@
 package com.simbiri.presentation.routes.dto.therapy.management
 
+import com.simbiri.presentation.routes.dto.therapy.BreathingGuideDto
 import kotlinx.serialization.Serializable
 
 /**
@@ -20,4 +21,5 @@ data class UpdateTherapyModuleRequestDto(
     val isRepeatable: Boolean = true,
     /** Any usual link to a YouTube video. */
     val videoUrl: String? = null,
+    val breathing: BreathingGuideDto? = null,
 )

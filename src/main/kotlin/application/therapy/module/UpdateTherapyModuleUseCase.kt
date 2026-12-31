@@ -68,6 +68,7 @@ class UpdateTherapyModuleUseCase(
             isSkippable = module.isSkippable,
             isRepeatable = module.isRepeatable,
             videoUrl = module.videoUrl,
+            breathing = module.breathing,
         )
 
         TherapyModulePolicy.validateDraft(candidateModule)?.let { error ->

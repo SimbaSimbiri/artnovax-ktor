@@ -1,5 +1,6 @@
 package com.simbiri.presentation.routes.dto.therapy.published
 
+import com.simbiri.presentation.routes.dto.therapy.BreathingGuideDto
 import kotlinx.serialization.Serializable
 
 /**
@@ -19,5 +20,6 @@ data class PublishedTherapyModuleResponseDto(
     val isRepeatable: Boolean,
     /** A YouTube video that belongs to the step. */
     val videoUrl: String?,
+    val breathing: BreathingGuideDto?,
     val assets: List<PublishedTherapyAssetResponseDto>,
 )
