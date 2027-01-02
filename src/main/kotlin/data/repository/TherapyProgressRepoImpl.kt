@@ -14,6 +14,7 @@ import com.simbiri.domain.model.common.TherapySessionSeriesId
 import com.simbiri.domain.model.common.Timestamp
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.common.WellbeingCheckId
+import com.simbiri.domain.model.progress.Feeling
 import com.simbiri.domain.model.progress.JourneyEntry
 import com.simbiri.domain.model.progress.WellbeingCheck
 import com.simbiri.domain.model.recommendation.PracticeHistoryEntry
@@ -191,6 +192,10 @@ class TherapyProgressRepoImpl(
                     moodBefore = row[TherapySessionRunTable.moodBefore],
                     moodAfter = row[TherapySessionRunTable.moodAfter],
                     rating = row[TherapySessionRunTable.rating],
+                    feelingsBefore = row[TherapySessionRunTable.feelingsBefore].toFeelings(),
+                    feelingsAfter = row[TherapySessionRunTable.feelingsAfter].toFeelings(),
+                    tensionBefore = row[TherapySessionRunTable.tensionBefore],
+                    tensionAfter = row[TherapySessionRunTable.tensionAfter],
                 )
             }
         )
@@ -287,6 +292,10 @@ class TherapyProgressRepoImpl(
         this[TherapySessionRunTable.activeSeconds] = run.activeSeconds
         this[TherapySessionRunTable.moodBefore] = run.moodBefore
         this[TherapySessionRunTable.moodAfter] = run.moodAfter
+        this[TherapySessionRunTable.feelingsBefore] = run.feelingsBefore.encoded()
+        this[TherapySessionRunTable.feelingsAfter] = run.feelingsAfter.encoded()
+        this[TherapySessionRunTable.tensionBefore] = run.tensionBefore
+        this[TherapySessionRunTable.tensionAfter] = run.tensionAfter
         this[TherapySessionRunTable.rating] = run.rating
         this[TherapySessionRunTable.reflectionNote] = run.reflectionNote
         this[TherapySessionRunTable.clientUpdatedAt] = run.clientUpdatedAt
@@ -307,9 +316,17 @@ class TherapyProgressRepoImpl(
         moodAfter = this[TherapySessionRunTable.moodAfter],
         rating = this[TherapySessionRunTable.rating],
         reflectionNote = this[TherapySessionRunTable.reflectionNote],
+        feelingsBefore = this[TherapySessionRunTable.feelingsBefore].toFeelings(),
+        feelingsAfter = this[TherapySessionRunTable.feelingsAfter].toFeelings(),
+        tensionBefore = this[TherapySessionRunTable.tensionBefore],
+        tensionAfter = this[TherapySessionRunTable.tensionAfter],
         modules = modules,
         clientUpdatedAt = this[TherapySessionRunTable.clientUpdatedAt],
     )
+
+    private fun Set<Feeling>.encoded(): String? = if (isEmpty()) null else joinToString(",") { it.name }
+
+    private fun String?.toFeelings(): Set<Feeling> = Feeling.known(this?.split(",").orEmpty())
 
     private fun ResultRow.toWellbeingCheck() = WellbeingCheck(
         id = WellbeingCheckId(this[WellbeingCheckTable.id].value),

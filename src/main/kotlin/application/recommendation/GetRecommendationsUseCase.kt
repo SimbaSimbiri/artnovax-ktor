@@ -2,6 +2,7 @@ package com.simbiri.application.recommendation
 
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.preferences.ConsentType
+import com.simbiri.domain.model.recommendation.CurrentState
 import com.simbiri.domain.model.recommendation.RecommendationContext
 import com.simbiri.domain.model.recommendation.RecommendationResult
 import com.simbiri.domain.model.therapy.TherapyContentStatus
@@ -75,14 +76,16 @@ class GetRecommendationsUseCase(
         }
 
         val now = clock.instant()
+        val state = CurrentState.of(history, since = now - STATE_VALIDITY)
         val context = RecommendationContext(
             now = now,
             localHour = now.atZone(timeZone).hour,
-            currentMood = currentMood,
+            currentMood = currentMood ?: state?.mood,
             isSupportSuggested = latestCheck != null && latestCheck.isSupportSuggested &&
                     latestCheck.takenAt > now - CHECK_VALIDITY,
             avoidedContent = avoidedContent,
             history = history,
+            currentState = state,
         )
         val candidates = SessionSafetyFilter.filter(sessions, context).preferLanguageOf(locale)
 
@@ -115,6 +118,9 @@ class GetRecommendationsUseCase(
     private companion object {
         const val MAX_LIMIT = 50
         const val HISTORY_SIZE = 50
+
+        /** Feelings change, so older answers say little about now. */
+        val STATE_VALIDITY: Duration = Duration.ofHours(12)
 
         /** PHQ-2 describes the last two weeks. */
         val CHECK_VALIDITY: Duration = Duration.ofDays(14)

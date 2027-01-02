@@ -2,6 +2,7 @@ package com.simbiri.domain.model.recommendation
 
 import com.simbiri.domain.model.common.TherapySessionSeriesId
 import com.simbiri.domain.model.common.Timestamp
+import com.simbiri.domain.model.progress.Feeling
 import com.simbiri.domain.model.therapy.TherapyContraindication
 import com.simbiri.domain.model.therapy.TherapyGoal
 import com.simbiri.domain.model.therapy.TherapyRunStatus
@@ -19,9 +20,37 @@ data class PracticeHistoryEntry(
     val moodBefore: Int?,
     val moodAfter: Int?,
     val rating: Int?,
+    val feelingsBefore: Set<Feeling> = emptySet(),
+    val feelingsAfter: Set<Feeling> = emptySet(),
+    val tensionBefore: Int? = null,
+    val tensionAfter: Int? = null,
 ) {
     val moodChange: Int?
         get() = if (moodBefore == null || moodAfter == null) null else moodAfter - moodBefore
+}
+
+/** How the user said they feel, without any guessing. */
+data class CurrentState(
+    val mood: Int?,
+    val feelings: Set<Feeling>,
+    val tension: Int?,
+) {
+    companion object {
+        /**
+         * From the latest run, as long as it was recent. What was said after
+         * the session counts more than what was said before it.
+         */
+        fun of(
+            history: List<PracticeHistoryEntry>,
+            since: Timestamp,
+        ): CurrentState? = history.filter { it.startedAt >= since }.maxByOrNull { it.startedAt }?.let { run ->
+            CurrentState(
+                mood = run.moodAfter ?: run.moodBefore,
+                feelings = run.feelingsAfter.ifEmpty { run.feelingsBefore },
+                tension = run.tensionAfter ?: run.tensionBefore,
+            )
+        }
+    }
 }
 
 /**
@@ -36,6 +65,9 @@ data class RecommendationContext(
     val isSupportSuggested: Boolean,
     val avoidedContent: Set<TherapyContraindication>,
     val history: List<PracticeHistoryEntry>,
+
+    /** Null when the user said nothing lately, or did not consent to personalization. */
+    val currentState: CurrentState? = null,
 )
 
 data class Recommendation(
@@ -54,6 +86,9 @@ data class RecommendationReason(
     enum class Code {
         /** Gentle content because of a low mood or wellbeing check. */
         GENTLE_FOR_NOW,
+
+        /** The goal suits what the user said about their feelings or body. */
+        FITS_FEELINGS,
 
         /** Sessions with this goal improved the user's mood before. */
         GOAL_HELPED_BEFORE,

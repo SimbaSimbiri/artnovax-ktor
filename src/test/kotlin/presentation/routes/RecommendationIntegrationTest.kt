@@ -105,6 +105,22 @@ class RecommendationIntegrationTest : ApiPostgresTest() {
     }
 
     @Test
+    fun `feelings count only with consent and while they are recent`() = api {
+        val focus = publish("focus", TherapyGoal.FOCUS, publishedDaysAgo = 1)
+        publish("relaxation", TherapyGoal.RELAXATION, publishedDaysAgo = 9)
+        publish("demanding", TherapyGoal.RELAXATION, contraindication = TherapyContraindication.HIGH_EMOTIONAL_INTENSITY)
+        val feelings = ""","feelingsAfter":["STRESSED"],"tensionAfter":5"""
+        complete(focus, moodBefore = 3, moodAfter = 2, start = Instant.now().minus(Duration.ofHours(1)), extra = feelings)
+        assertEquals(3, recommend().titles().size)
+
+        decide("PERSONALIZATION", granted = true)
+        val personal = recommend()
+        // The low mood also keeps demanding sessions away.
+        assertEquals(listOf("relaxation", "focus"), personal.titles())
+        assertEquals(listOf("GENTLE_FOR_NOW", "FITS_FEELINGS"), personal.reasonsOf("relaxation"))
+    }
+
+    @Test
     fun `safety applies without consent`() = api {
         publish("gentle", TherapyGoal.GROUNDING, publishedDaysAgo = 5)
         publish("intense", TherapyGoal.GROUNDING, intensity = TherapyIntensity.INTENSE)
@@ -189,8 +205,13 @@ class RecommendationIntegrationTest : ApiPostgresTest() {
         )
     }
 
-    private suspend fun ApplicationTestBuilder.complete(session: TherapySession, moodBefore: Int, moodAfter: Int) {
-        val start = Instant.now().minus(Duration.ofDays(5))
+    private suspend fun ApplicationTestBuilder.complete(
+        session: TherapySession,
+        moodBefore: Int,
+        moodAfter: Int,
+        start: Instant = Instant.now().minus(Duration.ofDays(5)),
+        extra: String = "",
+    ) {
         val modules = session.modules.joinToString { module ->
             """{"therapyModuleId":"${module.id!!.value}","status":"COMPLETED","activeSeconds":60,"updatedAt":"$start"}"""
         }
@@ -198,7 +219,7 @@ class RecommendationIntegrationTest : ApiPostgresTest() {
             HttpStatusCode.OK, HttpMethod.Put, "/me/therapy-runs/${UUID.randomUUID()}", user,
             """{"therapySessionId":"${session.id!!.value}","status":"COMPLETED","startedAt":"$start",""" +
                     """"endedAt":"${start.plusSeconds(600)}","updatedAt":"$start","moodBefore":$moodBefore,""" +
-                    """"moodAfter":$moodAfter,"modules":[$modules]}""",
+                    """"moodAfter":$moodAfter$extra,"modules":[$modules]}""",
         )
     }
 
