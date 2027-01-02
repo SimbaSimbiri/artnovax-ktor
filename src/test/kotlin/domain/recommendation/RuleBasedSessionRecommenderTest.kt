@@ -3,6 +3,8 @@ package com.simbiri.domain.recommendation
 import com.simbiri.domain.model.common.TherapySessionId
 import com.simbiri.domain.model.common.TherapySessionSeriesId
 import com.simbiri.domain.model.common.UserId
+import com.simbiri.domain.model.progress.Feeling
+import com.simbiri.domain.model.recommendation.CurrentState
 import com.simbiri.domain.model.recommendation.PracticeHistoryEntry
 import com.simbiri.domain.model.recommendation.RecommendationContext
 import com.simbiri.domain.model.recommendation.RecommendationReason
@@ -109,6 +111,37 @@ class RuleBasedSessionRecommenderTest {
             assertEquals(Code.GENTLE_FOR_NOW, ranked.first().reasons.first().code)
         }
         assertEquals(4, SessionSafetyFilter.filter(all, context(mood = 3)).size)
+    }
+
+    @Test
+    fun `feelings and a tense body bring fitting goals first and explain why`() {
+        val focus = session("focus", TherapyGoal.FOCUS)
+        val grounding = session("grounding", TherapyGoal.GROUNDING)
+        val expression = session("expression", TherapyGoal.SELF_EXPRESSION)
+        fun firstFor(state: CurrentState) =
+            recommender.rank(listOf(focus, grounding, expression), context().copy(currentState = state)).first()
+
+        val anxious = firstFor(CurrentState(mood = 3, setOf(Feeling.ANXIOUS), tension = null))
+        assertEquals("grounding", anxious.session.title)
+        assertEquals(RecommendationReason(Code.FITS_FEELINGS, TherapyGoal.GROUNDING), anxious.reasons.first())
+        assertEquals("grounding", firstFor(CurrentState(null, emptySet(), tension = 5)).session.title)
+        assertEquals("expression", firstFor(CurrentState(null, setOf(Feeling.LONELY), tension = 1)).session.title)
+
+        val content = recommender.rank(listOf(grounding), context().copy(currentState = CurrentState(5, setOf(Feeling.CALM), 1)))
+        assertTrue(content.single().reasons.none { it.code == Code.FITS_FEELINGS })
+    }
+
+    @Test
+    fun `only recent answers count, and those after a session count more`() {
+        val session = session("any", TherapyGoal.FOCUS)
+        val today = run(session, daysAgo = 0).copy(
+            moodBefore = 1, moodAfter = 4, feelingsBefore = setOf(Feeling.STRESSED), feelingsAfter = setOf(Feeling.CALM),
+            tensionBefore = 5,
+        )
+        val since = now - Duration.ofHours(12)
+
+        assertEquals(CurrentState(4, setOf(Feeling.CALM), 5), CurrentState.of(listOf(run(session, moodChange = 1), today), since))
+        assertEquals(null, CurrentState.of(listOf(run(session, moodChange = 1)), since))
     }
 
     @Test

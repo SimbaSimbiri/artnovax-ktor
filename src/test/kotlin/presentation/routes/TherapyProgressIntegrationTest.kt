@@ -98,6 +98,24 @@ class TherapyProgressIntegrationTest : ApiPostgresTest() {
     }
 
     @Test
+    fun `feelings and tension are kept, and unknown words do no harm`() = api {
+        val saved = put(
+            run(
+                extra = """"moodBefore":2,"feelingsBefore":["STRESSED","A_NEW_WORD","TIRED"],"tensionBefore":5,""" +
+                        """"feelingsAfter":["CALM"],"tensionAfter":2""",
+            )
+        )
+        assertEquals(listOf("STRESSED", "TIRED"), saved.getValue("feelingsBefore").jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(listOf("CALM"), saved.getValue("feelingsAfter").jsonArray.map { it.jsonPrimitive.content })
+        assertEquals("5", saved.text("tensionBefore"))
+        assertEquals(saved, get(path).jsonObject)
+
+        listOf(""""tensionAfter":6""", """"feelingsBefore":["SAD","TIRED","ANGRY","NUMB"]""").forEach { extra ->
+            expect(HttpStatusCode.BadRequest, HttpMethod.Put, path, user, run(updatedAfter = 5, extra = extra))
+        }
+    }
+
+    @Test
     fun `the newest change wins for each module regardless of arrival order`() = api {
         put(run(updatedAfter = 100, modules = listOf(module(0, "COMPLETED", 60, 100)), extra = """"moodBefore":4"""))
         val merged = put(

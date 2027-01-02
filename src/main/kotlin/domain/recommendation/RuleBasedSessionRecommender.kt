@@ -1,5 +1,7 @@
 package com.simbiri.domain.recommendation
 
+import com.simbiri.domain.model.progress.Feeling
+import com.simbiri.domain.model.recommendation.CurrentState
 import com.simbiri.domain.model.recommendation.PracticeHistoryEntry
 import com.simbiri.domain.model.recommendation.Recommendation
 import com.simbiri.domain.model.recommendation.RecommendationContext
@@ -17,12 +19,12 @@ import java.time.Duration
  *
  * Mental-health content always precedes art-skill content, and gentle
  * content comes first when the user is struggling. Within those groups a
- * score combines what helped before, ratings, completion, time of day, and
+ * score combines current feelings, what helped before, ratings, completion, time of day, and
  * variety. The weights are starting points, not clinically validated values.
  */
 class RuleBasedSessionRecommender : SessionRecommender {
 
-    override val version = "rules-1"
+    override val version = "rules-2"
 
     override fun rank(
         candidates: List<TherapySession>,
@@ -56,6 +58,11 @@ class RuleBasedSessionRecommender : SessionRecommender {
 
         if (needsGentleContent && session.intensity == TherapyIntensity.GENTLE) {
             reasons += RecommendationReason(Code.GENTLE_FOR_NOW)
+        }
+
+        session.goalTags.filter { it in helpfulGoals(context.currentState) }.minOrNull()?.let { goal ->
+            score += FEELINGS_BONUS
+            reasons += RecommendationReason(Code.FITS_FEELINGS, goal)
         }
 
         val sessionRuns = context.history.filter { it.seriesId == session.seriesId }
@@ -122,6 +129,32 @@ class RuleBasedSessionRecommender : SessionRecommender {
             ?.let { it.count { run -> run.status == TherapyRunStatus.COMPLETED }.toDouble() / it.size }
     }
 
+    /**
+     * What may help right now. These pairs need the review of a psychologist
+     * and only change the order of sessions.
+     */
+    private fun helpfulGoals(
+        state: CurrentState?,
+    ): Set<TherapyGoal> {
+        if (state == null) return emptySet()
+        val forBody = if ((state.tension ?: 0) >= HIGH_TENSION) {
+            setOf(TherapyGoal.RELAXATION, TherapyGoal.GROUNDING)
+        } else {
+            emptySet()
+        }
+        return state.feelings.flatMapTo(forBody.toMutableSet()) { feeling ->
+            when (feeling) {
+                Feeling.STRESSED, Feeling.OVERWHELMED -> setOf(TherapyGoal.STRESS_RELIEF, TherapyGoal.RELAXATION)
+                Feeling.ANXIOUS -> setOf(TherapyGoal.GROUNDING, TherapyGoal.RELAXATION)
+                Feeling.TIRED -> setOf(TherapyGoal.RELAXATION, TherapyGoal.SLEEP_SUPPORT)
+                Feeling.SAD, Feeling.LONELY -> setOf(TherapyGoal.EMOTIONAL_PROCESSING, TherapyGoal.SELF_EXPRESSION)
+                Feeling.ANGRY -> setOf(TherapyGoal.STRESS_RELIEF, TherapyGoal.SELF_EXPRESSION)
+                Feeling.NUMB -> setOf(TherapyGoal.GROUNDING, TherapyGoal.MINDFULNESS)
+                Feeling.CALM, Feeling.CONTENT, Feeling.HOPEFUL, Feeling.GRATEFUL, Feeling.ENERGETIC -> emptySet()
+            }
+        }
+    }
+
     private fun goalsFor(
         localHour: Int,
     ): Set<TherapyGoal> = when (localHour) {
@@ -148,6 +181,8 @@ class RuleBasedSessionRecommender : SessionRecommender {
         const val NOTICEABLE_MOOD_EFFECT = 0.5
         const val NEUTRAL_COMPLETION_RATE = 0.5
         const val COMPLETION_WEIGHT = 0.5
+        const val HIGH_TENSION = 4
+        const val FEELINGS_BONUS = 0.75
         const val TIME_OF_DAY_BONUS = 0.5
         const val NEW_SESSION_BONUS = 0.25
         const val RECENTLY_COMPLETED_PENALTY = 1.5

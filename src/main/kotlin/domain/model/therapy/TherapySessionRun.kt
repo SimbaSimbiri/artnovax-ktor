@@ -4,11 +4,13 @@ import com.simbiri.domain.model.common.TherapySessionId
 import com.simbiri.domain.model.common.TherapySessionRunId
 import com.simbiri.domain.model.common.Timestamp
 import com.simbiri.domain.model.common.UserId
+import com.simbiri.domain.model.progress.Feeling
 
 /**
  * One user's attempt at a specific version of a therapy session.
  *
- * Moods and rating range from 1 (lowest) to 5 and are always optional.
+ * Moods, tension and rating range from 1 (lowest) to 5. They and the feelings
+ * are always optional.
  */
 data class TherapySessionRun(
     val id: TherapySessionRunId,
@@ -27,6 +29,12 @@ data class TherapySessionRun(
     val moodAfter: Int?,
     val rating: Int?,
     val reflectionNote: String?,
+    val feelingsBefore: Set<Feeling> = emptySet(),
+    val feelingsAfter: Set<Feeling> = emptySet(),
+
+    /** How tense the body feels. */
+    val tensionBefore: Int? = null,
+    val tensionAfter: Int? = null,
     val modules: List<TherapyModuleProgress>,
     val clientUpdatedAt: Timestamp,
 ) {

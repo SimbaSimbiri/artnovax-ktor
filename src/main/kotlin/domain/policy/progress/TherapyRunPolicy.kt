@@ -1,6 +1,7 @@
 package com.simbiri.domain.policy.progress
 
 import com.simbiri.domain.model.common.Timestamp
+import com.simbiri.domain.model.progress.Feeling
 import com.simbiri.domain.model.therapy.TherapyModuleProgressStatus
 import com.simbiri.domain.model.therapy.TherapyRunStatus
 import com.simbiri.domain.model.therapy.TherapySession
@@ -38,8 +39,12 @@ object TherapyRunPolicy {
             run.endedAt != null && run.endedAt < run.startedAt ->
                 invalid("endedAt cannot be before startedAt.")
 
-            listOfNotNull(run.moodBefore, run.moodAfter, run.rating).any { it !in SCALE } ->
-                invalid("Moods and rating must be between ${SCALE.first} and ${SCALE.last}.")
+            listOfNotNull(run.moodBefore, run.moodAfter, run.tensionBefore, run.tensionAfter, run.rating)
+                .any { it !in SCALE } ->
+                invalid("Moods, tension and rating must be between ${SCALE.first} and ${SCALE.last}.")
+
+            maxOf(run.feelingsBefore.size, run.feelingsAfter.size) > Feeling.MAX_CHOSEN ->
+                invalid("At most ${Feeling.MAX_CHOSEN} feelings can be chosen at a time.")
 
             (run.reflectionNote?.length ?: 0) > MAX_REFLECTION_LENGTH ->
                 invalid("reflectionNote cannot exceed $MAX_REFLECTION_LENGTH characters.")

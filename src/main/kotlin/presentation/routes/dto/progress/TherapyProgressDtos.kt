@@ -21,6 +21,14 @@ data class TherapyRunSyncDto(
     val moodAfter: Int? = null,
     val rating: Int? = null,
     val reflectionNote: String? = null,
+
+    /** Up to three names of Feeling. Unknown ones are ignored. */
+    val feelingsBefore: List<String> = emptyList(),
+    val feelingsAfter: List<String> = emptyList(),
+
+    /** From 1 (very relaxed) to 5 (very tense). */
+    val tensionBefore: Int? = null,
+    val tensionAfter: Int? = null,
     val modules: List<TherapyModuleProgressDto> = emptyList(),
 
     /** When the user last changed the run itself, not a module. */
@@ -48,6 +56,10 @@ data class TherapyRunResponseDto(
     val moodAfter: Int?,
     val rating: Int?,
     val reflectionNote: String?,
+    val feelingsBefore: List<String>,
+    val feelingsAfter: List<String>,
+    val tensionBefore: Int?,
+    val tensionAfter: Int?,
     val modules: List<TherapyModuleProgressDto>,
     val updatedAt: String,
 )

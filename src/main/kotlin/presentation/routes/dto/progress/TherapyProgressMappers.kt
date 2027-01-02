@@ -5,6 +5,7 @@ import com.simbiri.domain.model.common.TherapySessionId
 import com.simbiri.domain.model.common.TherapySessionRunId
 import com.simbiri.domain.model.common.UserId
 import com.simbiri.domain.model.common.WellbeingCheckId
+import com.simbiri.domain.model.progress.Feeling
 import com.simbiri.domain.model.progress.JourneySummary
 import com.simbiri.domain.model.progress.WellbeingCheck
 import com.simbiri.domain.model.therapy.TherapyModuleProgress
@@ -38,6 +39,10 @@ fun TherapyRunSyncDto.toRunOrFailure(
         moodAfter = moodAfter,
         rating = rating,
         reflectionNote = reflectionNote?.trim()?.takeIf { it.isNotEmpty() },
+        feelingsBefore = Feeling.known(feelingsBefore),
+        feelingsAfter = Feeling.known(feelingsAfter),
+        tensionBefore = tensionBefore,
+        tensionAfter = tensionAfter,
         modules = modules.mapIndexed { index, module ->
             TherapyModuleProgress(
                 therapyModuleId = TherapyModuleId(
@@ -99,6 +104,10 @@ fun TherapyRunRecord.toResponseDto() = TherapyRunResponseDto(
     moodAfter = run.moodAfter,
     rating = run.rating,
     reflectionNote = run.reflectionNote,
+    feelingsBefore = run.feelingsBefore.map { it.name },
+    feelingsAfter = run.feelingsAfter.map { it.name },
+    tensionBefore = run.tensionBefore,
+    tensionAfter = run.tensionAfter,
     modules = run.modules.map { module ->
         TherapyModuleProgressDto(
             therapyModuleId = module.therapyModuleId.value.toString(),
